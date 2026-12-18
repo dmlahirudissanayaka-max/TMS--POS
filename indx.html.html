@@ -1,0 +1,4786 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customizable Business Billing & Budget App</title>
+  <style>
+    :root {
+      --primary: #5b21b6;
+      --primary-dark: #3b0764;
+      --accent: #6d28d9;
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #15803d;
+      --danger: #dc2626;
+      --warning: #b45309;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 88px 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 10px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .header-brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      border: 2px solid rgba(255,255,255,0.7);
+      display: none;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .live-clock {
+      background: rgba(255,255,255,0.16);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      text-align: right;
+    }
+
+    main {
+      max-width: 940px;
+      margin: 12px auto;
+      padding: 0 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .card-title {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .profile-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[readonly] {
+      background: #f3f4f6;
+      color: #374151;
+      cursor: not-allowed;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .date-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .date-chip {
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #374151;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .date-chip.active-chip {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .screen-top-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .screen-search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .screen-search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .screen-search-input {
+      padding-left: 36px;
+      border-radius: 12px;
+      height: 44px;
+      font-size: 0.92rem;
+      border: none;
+      border-bottom: 1px solid #d1d5db;
+      background: transparent;
+    }
+
+    .screen-search-input:focus {
+      border-bottom-color: var(--accent);
+    }
+
+    .screen-icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .inv-col-headers {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      padding: 8px 6px;
+      font-size: 0.8rem;
+      color: #4b5563;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .inv-col-headers span:nth-child(2) { text-align: center; }
+    .inv-col-headers span:nth-child(3) { text-align: right; }
+
+    .inv-item-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .inv-item-card:hover {
+      border-color: var(--accent);
+    }
+
+    .inv-item-name {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .inv-item-meta-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      align-items: center;
+      font-size: 0.86rem;
+    }
+
+    .inv-meta-price {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .inv-meta-qty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-weight: 600;
+      color: #15803d;
+    }
+
+    .inv-meta-sold {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      font-weight: 600;
+      color: #dc2626;
+    }
+
+    .inv-item-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #e5e7eb;
+    }
+
+    .cust-empty-box {
+      min-height: 62vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 12px;
+    }
+
+    .cust-empty-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: #9ca3af;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 2.8rem;
+      margin-bottom: 16px;
+      box-shadow: inset 0 -6px 0 rgba(0,0,0,0.08);
+    }
+
+    .cust-empty-plus {
+      position: absolute;
+      right: 2px;
+      top: 2px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #9ca3af;
+      border: 3px solid var(--bg);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cust-empty-text {
+      font-size: 0.94rem;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .cust-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      cursor: pointer;
+    }
+
+    .cust-card:hover {
+      border-color: var(--accent);
+    }
+
+    .cust-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .cust-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .cust-addr {
+      font-size: 0.84rem;
+      color: #4b5563;
+      margin-top: 3px;
+    }
+
+    .cust-phone {
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .cust-stats {
+      text-align: right;
+      font-size: 0.82rem;
+    }
+
+    .autocomplete-wrap {
+      position: relative;
+    }
+
+    .autocomplete-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid var(--accent);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      max-height: 190px;
+      overflow-y: auto;
+      z-index: 40;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+      display: none;
+    }
+
+    .autocomplete-item {
+      padding: 9px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 0.88rem;
+    }
+
+    .autocomplete-item:hover {
+      background: #f3e8ff;
+    }
+
+    .autocomplete-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-light { background: #e5e7eb; color: var(--text); }
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; border-radius: 8px; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 700;
+    }
+
+    .right { text-align: right; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stat-label { font-size: 0.76rem; color: var(--muted); }
+    .stat-value { font-size: 1.05rem; font-weight: 800; margin-top: 4px; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .edit-nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f9fafb;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .edit-nav-row:hover {
+      border-color: var(--accent);
+      background: #f5f3ff;
+    }
+
+    .edit-record-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f9fafb;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      z-index: 25;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
+      padding: 4px 0;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 6px 2px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-center-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: 3px solid #fff;
+      box-shadow: 0 3px 10px rgba(109, 40, 217, 0.35);
+      font-size: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin: -18px auto 2px auto;
+    }
+
+    .nav-center-btn.active-center {
+      outline: 2px solid var(--primary-dark);
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding: 16px 6px;
+      text-align: center;
+    }
+
+    .profile-logo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .profile-logo-preview {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      background: #f9fafb;
+    }
+
+    .receipt-preview-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      max-width: 460px;
+      margin: 12px auto;
+      font-size: 0.88rem;
+    }
+
+    .receipt-header {
+      text-align: center;
+      border-bottom: 1px dashed #374151;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .receipt-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 0 auto 6px auto;
+      display: block;
+    }
+
+    .receipt-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .receipt-shop-meta {
+      font-size: 0.8rem;
+      line-height: 1.45;
+      margin-top: 4px;
+      color: #1f2937;
+    }
+
+    .dashed-divider {
+      border-top: 1px dashed #374151;
+      margin: 10px 0;
+    }
+
+    .receipt-bottom-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #9ca3af;
+    }
+
+    #printArea {
+      display: none;
+    }
+
+    .edit-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+
+    .backup-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .backup-box-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .backup-box-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    @media print {
+      header, main, .bottom-nav, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        padding: 0;
+        margin: 0;
+      }
+      #printArea {
+        display: block !important;
+        padding: 0;
+        margin: 0 auto;
+        color: #000;
+      }
+      body.print-mode-58mm,
+      body.print-mode-58mm #printArea {
+        width: 54mm;
+      }
+      body.print-mode-80mm,
+      body.print-mode-80mm #printArea {
+        width: 74mm;
+      }
+      body.print-mode-normal,
+      body.print-mode-normal #printArea {
+        width: 100%;
+        max-width: 680px;
+        padding: 12px;
+      }
+      body.print-mode-58mm .receipt-preview-card,
+      body.print-mode-80mm .receipt-preview-card {
+        border: none;
+        box-shadow: none;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        font-size: 10.5px;
+        line-height: 1.3;
+      }
+      body.print-mode-normal .receipt-preview-card {
+        border: 1px solid #ccc;
+        box-shadow: none;
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 16px;
+        font-size: 12.5px;
+        line-height: 1.45;
+      }
+      body.print-mode-58mm .receipt-header h2,
+      body.print-mode-80mm .receipt-header h2 {
+        font-size: 13px;
+      }
+      body.print-mode-58mm .receipt-logo,
+      body.print-mode-80mm .receipt-logo {
+        width: 44px;
+        height: 44px;
+      }
+      body.print-mode-58mm .receipt-shop-meta,
+      body.print-mode-80mm .receipt-shop-meta {
+        font-size: 9.5px;
+      }
+      body.print-mode-58mm #printArea table th,
+      body.print-mode-58mm #printArea table td,
+      body.print-mode-80mm #printArea table th,
+      body.print-mode-80mm #printArea table td {
+        border: none;
+        border-bottom: 1px dashed #000;
+        padding: 2px 1px;
+        font-size: 9.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="header-brand-wrap">
+        <img id="headerLogoImg" class="header-logo" alt="Shop Logo" />
+        <div>
+          <h1 class="brand-title" id="headerShopName">TMS production</h1>
+          <div class="brand-sub" id="headerSubInfo">දු.ක 0765395558 • D.M.L.C Dissanayaka</div>
+        </div>
+      </div>
+      <div class="live-clock" id="liveClock">Loading Date & Time...</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: INVENTORY -->
+    <section id="tab-inventory" class="tab-pane active">
+      <div class="screen-top-bar">
+        <div class="screen-search-wrap">
+          <span class="screen-search-icon">🔍</span>
+          <input
+            type="text"
+            id="invSearchInput"
+            class="screen-search-input"
+            placeholder="බඩු සොයන්න"
+            oninput="renderInventoryList()"
+          />
+        </div>
+        <button type="button" class="screen-icon-btn" title="අලුත් භාණ්ඩයක් එක් කරන්න" onclick="openAddItemForm()">+</button>
+        <button type="button" class="screen-icon-btn" title="පෙළගැස්වීම (Sort)" onclick="cycleInventorySort()">≡</button>
+      </div>
+
+      <div id="addItemFormCard" class="card" style="display:none;">
+        <h2 class="card-title" id="itemFormHeading">නව භාණ්ඩයක් ඇතුළත් කිරීම</h2>
+        <input type="hidden" id="editItemId" />
+
+        <div class="grid-2">
+          <div>
+            <label>නිෂ්පාදනයේ නාමය *</label>
+            <input type="text" id="itemName" placeholder="නිෂ්පාදනයේ නාමය *" />
+          </div>
+          <div>
+            <label>කාණ්ඩය (Category) *</label>
+            <input type="text" id="itemCategory" list="categorySuggestions" placeholder="කාණ්ඩය *" />
+            <datalist id="categorySuggestions">
+              <option value="Food & Beverage"></option>
+              <option value="Retail Goods"></option>
+              <option value="Production"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div>
+            <label>විකුණුම් / සිල්ලර මිල (LKR) *</label>
+            <input type="number" id="itemRetailPrice" min="0" step="0.01" placeholder="40.00" />
+          </div>
+          <div>
+            <label>ප්‍රමාණය (Quantity / Stock) *</label>
+            <input type="number" id="itemQty" min="0" step="0.1" placeholder="9" />
+          </div>
+          <div>
+            <label>නිෂ්පාදන මිල (Cost LKR)</label>
+            <input type="number" id="itemCostPrice" min="0" step="0.01" placeholder="0.00" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div>
+            <label>ඒකකය (Unit)</label>
+            <select id="itemUnit">
+              <option value="ඒකක">ඒකක</option>
+              <option value="පැකට්">පැකට්</option>
+              <option value="පෙට්ටි">පෙට්ටි</option>
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+              <option value="L">L</option>
+            </select>
+          </div>
+          <div>
+            <label>SKU / Barcode</label>
+            <input type="text" id="itemSku" placeholder="SKU අංකය" />
+          </div>
+          <div>
+            <label>වෙළඳ නාමය (Brand)</label>
+            <input type="text" id="itemBrand" placeholder="Brand" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="saveItemBtn" onclick="saveDetailedItem()">Save Item</button>
+          <button type="button" class="btn btn-light" onclick="closeAddItemForm()">Close</button>
+        </div>
+      </div>
+
+      <div class="inv-col-headers">
+        <span>නිෂ්පාදනයේ නාමය</span>
+        <span>ප්‍රමාණය</span>
+        <span>විකුණුම් ගණන</span>
+      </div>
+
+      <div id="inventoryListContainer"></div>
+    </section>
+
+    <!-- TAB 2: CUSTOMERS -->
+    <section id="tab-customers" class="tab-pane">
+      <div class="screen-top-bar">
+        <div class="screen-search-wrap">
+          <span class="screen-search-icon">🔍</span>
+          <input
+            type="text"
+            id="customerSearchInput"
+            class="screen-search-input"
+            placeholder="පාරිභෝගිකයා සොයන්න"
+            oninput="renderCustomersList()"
+          />
+        </div>
+        <button type="button" class="screen-icon-btn" title="අලුත් පාරිභෝගිකයෙකු එක් කරන්න" onclick="openAddCustomerForm()">+</button>
+        <button type="button" class="screen-icon-btn" title="Refresh" onclick="renderCustomersList()">↻</button>
+      </div>
+
+      <div id="addCustomerFormCard" class="card" style="display:none;">
+        <h2 class="card-title" id="customerFormHeading">නව පාරිභෝගිකයෙකු ඇතුළත් කිරීම</h2>
+        <input type="hidden" id="editCustomerId" />
+
+        <div class="grid-2">
+          <div>
+            <label>පාරිභෝගිකයා / කඩේ නම *</label>
+            <input type="text" id="custShopName" placeholder="කඩේ හෝ පාරිභෝගිකයාගේ නම *" />
+          </div>
+          <div>
+            <label>ලිපිනය *</label>
+            <input type="text" id="custAddress" placeholder="ලිපිනය *" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label>දුරකථන අංකය (Optional)</label>
+            <input type="text" id="custPhone" placeholder="07X-XXXXXXX" />
+          </div>
+          <div>
+            <label>සටහන / සම්බන්ධ නම (Optional)</label>
+            <input type="text" id="custContactName" placeholder="සටහන" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="saveCustomerBtn" onclick="saveCustomer()">Save Customer</button>
+          <button type="button" class="btn btn-light" onclick="closeAddCustomerForm()">Close</button>
+        </div>
+      </div>
+
+      <div id="customersListContainer"></div>
+    </section>
+
+    <!-- CENTER BUTTON PAGE: INVOICE / BILLING -->
+    <section id="tab-invoice" class="tab-pane">
+      <div class="card">
+        <h2 class="card-title">නව බිලක් සකස් කිරීම (Invoice & Returns)</h2>
+
+        <div class="grid-3">
+          <div class="autocomplete-wrap">
+            <label>කඩේ / පාරිභෝගිකයාගේ නම *</label>
+            <input
+              type="text"
+              id="billCustomerName"
+              placeholder="කඩේ නම Type කරන්න *"
+              autocomplete="off"
+              oninput="handleCustomerNameInput()"
+              onfocus="handleCustomerNameInput()"
+              required
+            />
+            <div id="customerSuggestList" class="autocomplete-list"></div>
+          </div>
+          <div>
+            <label>ලිපිනය *</label>
+            <input type="text" id="billCustomerAddress" placeholder="නගරය / ලිපිනය *" oninput="renderBillCalculator()" required />
+          </div>
+          <div>
+            <label>දුරකථන අංකය (Optional)</label>
+            <input type="text" id="billCustomerPhone" placeholder="07X-XXXXXXX" oninput="renderBillCalculator()" />
+          </div>
+        </div>
+
+        <div class="card" style="background:#f9fafb; margin-top:12px; margin-bottom:10px;">
+          <h3 style="margin:0 0 10px 0; font-size:0.92rem;">භාණ්ඩය බිලට එකතු කරන්න</h3>
+          <div class="grid-3">
+            <div>
+              <label>භාණ්ඩය තෝරන්න</label>
+              <select id="billItemSelect" onchange="onBillItemSelect()">
+                <option value="">-- භාණ්ඩයක් තෝරන්න --</option>
+              </select>
+            </div>
+            <div>
+              <label>මිල (Rate LKR)</label>
+              <input type="number" id="billItemRate" readonly value="0.00" placeholder="0.00" />
+            </div>
+            <div>
+              <label>ප්‍රමාණය (Qty)</label>
+              <input type="number" id="billItemQty" min="0.1" step="0.1" value="1" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="addSoldLine()">+ භාණ්ඩය බිලට එක් කරන්න</button>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>නො:</th>
+                  <th>භාණ්ඩය</th>
+                  <th class="right">මිල x Qty</th>
+                  <th class="right">මුදල (LKR)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="soldLinesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="background:#fef2f2; border-color:#fecaca; margin-top:12px; margin-bottom:10px;">
+          <h3 style="margin:0 0 10px 0; font-size:0.92rem; color:var(--danger);">ආපසු ලබා දුන් අයිතම (Returned Items)</h3>
+          <div class="grid-3">
+            <div>
+              <label>ආපසු දෙන භාණ්ඩය</label>
+              <select id="returnItemSelect" onchange="onReturnItemSelect()">
+                <option value="">-- භාණ්ඩයක් තෝරන්න --</option>
+              </select>
+            </div>
+            <div>
+              <label>තත්ත්වය (Status)</label>
+              <select id="returnStatus">
+                <option value="Damaged">Damaged</option>
+                <option value="Good">Good</option>
+                <option value="Expired">Expired</option>
+              </select>
+            </div>
+            <div>
+              <label>මිල (Rate LKR)</label>
+              <input type="number" id="returnRate" min="0" step="0.01" placeholder="0.00" />
+            </div>
+          </div>
+          <div style="margin-top:10px; max-width:260px;">
+            <label>ආපසු දුන් ප්‍රමාණය (Qty)</label>
+            <input type="number" id="returnQty" min="0.1" step="0.1" value="1" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-danger" onclick="addReturnLine()">+ Return අයිතමය එක් කරන්න</button>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>නො:</th>
+                  <th>Return භාණ්ඩය</th>
+                  <th class="right">මිල x Qty</th>
+                  <th class="right">මුදල (LKR)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="returnLinesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div>
+            <label>වට්ටම (Discount LKR)</label>
+            <input type="number" id="billDiscount" min="0" step="0.01" value="0" oninput="renderBillCalculator()" />
+          </div>
+          <div>
+            <label>ගෙවීමේ ක්‍රමය (Payment Type)</label>
+            <select id="billPaymentType" onchange="onPaymentTypeChange()">
+              <option value="cash">Cash</option>
+              <option value="credit">Credit</option>
+              <option value="cheque">Cheque</option>
+            </select>
+          </div>
+          <div id="paidAmountFieldWrap" style="display:none;">
+            <label>ගෙවූ මුදල (Paid Amount LKR)</label>
+            <input type="number" id="billPaidAmount" min="0" step="0.01" value="0" oninput="renderBillCalculator()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">බිල්පත් පෙරදසුන (Receipt Preview)</h2>
+        <div id="liveReceiptPreview"></div>
+        <div class="receipt-bottom-actions">
+          <button type="button" class="btn btn-success" id="saveAndSelectedPrintBtn" onclick="saveBill('print')">🖨️ Save & Print: Profile</button>
+          <button type="button" class="btn btn-light" onclick="clearCurrentBill()">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SHOP / HOME (DAILY BUDGET / EXPENSES) -->
+    <section id="tab-budget" class="tab-pane">
+
+      <div class="card">
+        <h2 class="card-title" id="shopDayTitle">අද දවසේ ආදායම්, වියදම් සහ විකුණුම් සාරාංශය</h2>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">දිනයේ බිල් ආදායම</div>
+            <div class="stat-value" id="statBillsTotal" style="color:var(--primary);">0.00 LKR</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">දිනයේ වියදම</div>
+            <div class="stat-value" id="statExpenses" style="color:var(--danger);">0.00 LKR</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Returned</div>
+            <div class="stat-value" id="statReturnedTotal" style="color:var(--danger);">0.00 LKR</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Discount</div>
+            <div class="stat-value" id="statDiscountTotal" style="color:var(--warning);">0.00 LKR</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">දිනයේ ශුද්ධ ඉතිරිය</div>
+            <div class="stat-value" id="statNetBalance">0.00 LKR</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">දවස් බිල් ගණන</div>
+            <div class="stat-value" id="statDayBillCount" style="color:var(--accent);">0</div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <strong style="font-size:0.9rem; color:var(--primary);">අද දවසේ විකුණූ අයිතම වල සාරාංශය (Item Sales Summary)</strong>
+            <span style="font-size:0.78rem; color:var(--muted);" id="shopItemSummarySub">බිල් වල විකුණුණු භාණ්ඩ</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>අයිතමය (Item)</th>
+                  <th class="right">විකුණූ ප්‍රමාණය</th>
+                  <th class="right">මුළු මුදල (LKR)</th>
+                </tr>
+              </thead>
+              <tbody id="shopTodaySoldItemsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" id="shopAddTxTitle">අද දවසට වියදමක් හෝ අමතර ආදායමක් සටහන් කරන්න</h2>
+        <div class="grid-3">
+          <div>
+            <label>වර්ගය</label>
+            <select id="txType">
+              <option value="expense">වියදම (Expense)</option>
+              <option value="income">අමතර ආදායම (Income)</option>
+            </select>
+          </div>
+          <div>
+            <label>විස්තරය *</label>
+            <input type="text" id="txTitle" placeholder="විස්තරය *" />
+          </div>
+          <div>
+            <label>මුදල (LKR) *</label>
+            <input type="number" id="txAmount" min="0" step="0.01" placeholder="0.00" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="addTransaction()">+ සටහන් කරන්න</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" id="shopDayHistoryTitle">අද දවසේ වියදම් සහ අමතර ආදායම් සටහන්</h2>
+        <div id="transactionsList"></div>
+      </div>
+    </section>
+
+    <!-- LAST TAB: PROFILE -->
+    <section id="tab-profile" class="tab-pane">
+      <div class="card">
+        <div class="profile-top-bar">
+          <div>
+            <strong id="profileSummaryShopName">TMS production</strong>
+            <div style="font-size:0.78rem; color:var(--muted);" id="profileSummarySub">දු.ක 0765395558 • D.M.L.C Dissanayaka</div>
+          </div>
+        </div>
+
+        <div class="edit-action-bar" style="margin-top:12px; margin-bottom:0;">
+          <button type="button" class="btn btn-primary btn-sm" style="background:#0f766e;" onclick="openSummaryHistoryModal()">📅 Summary (දින සොයන්න)</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="openProfileSavedBillsModal()">🧾 Saved Bills</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openProfileEditPropertyModal()">✏️ Edit Property</button>
+          <button type="button" class="btn btn-warning btn-sm" onclick="openProfilePrintOptionsModal()">🖨️ Print</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="background:#334155; color:#fff;" onclick="openBackupExportModal()">💾 Backup / Export</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="requestEditAccess()">🔒 Edit</button>
+        </div>
+      </div>
+
+      <div class="card" id="savedBillsCardSection">
+        <h2 class="card-title" id="todaySavedBillsHeading">අද දවසේ බිල්පත් (Today's Bills)</h2>
+        <input type="text" id="billSearch" placeholder="අද බිල් අංකය හෝ කඩේ නමින් සොයන්න..." oninput="renderSavedBills()" />
+        <div id="savedBillsList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- SEPARATE PAGE: PROFILE EDIT -->
+    <section id="tab-profile-edit" class="tab-pane">
+      <div class="card">
+        <div class="profile-top-bar" style="margin-bottom:12px;">
+          <h2 class="card-title" style="margin:0; border:none; padding:0;">සාප්පුවේ Profile Edit (Customize Business Details)</h2>
+          <button type="button" class="btn btn-light btn-sm" onclick="switchTab('profile')">← Profile වෙත</button>
+        </div>
+
+        <div class="profile-logo-box">
+          <img id="profileLogoPreview" class="profile-logo-preview" alt="Logo Preview" />
+          <label for="profileLogoInput" class="btn btn-light btn-sm" style="cursor:pointer; margin:0;">
+            Logo ඡායාරූපයක් තෝරන්න
+          </label>
+          <input type="file" id="profileLogoInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)" />
+          <button type="button" class="btn btn-light btn-sm" onclick="clearProfileLogo()">Logo ඉවත් කරන්න</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>සාප්පුවේ නම *</label>
+            <input type="text" id="profShopName" placeholder="සාප්පුවේ නම" />
+          </div>
+          <div>
+            <label>සාප්පුවේ රෙජිස්ටර් අංකය</label>
+            <input type="text" id="profRegNo" placeholder="Reg No (Optional)" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label>නම / අයිතිකරුගේ නම</label>
+            <input type="text" id="profOwnerName" placeholder="නම" />
+          </div>
+          <div>
+            <label>දුරකථන අංකය</label>
+            <input type="text" id="profPhone" placeholder="07X-XXXXXXX" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label>SMS Phone Number</label>
+            <input type="text" id="profSmsPhone" placeholder="07X-XXXXXXX" />
+          </div>
+          <div>
+            <label>විද්‍යුත් ලිපිනය (Email)</label>
+            <input type="email" id="profEmail" placeholder="example@mail.com" />
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <label>සාප්පුවේ ලිපිනය</label>
+          <input type="text" id="profAddress" placeholder="සාප්පුවේ ලිපිනය" />
+        </div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div>
+            <label>බිල් අංකයේ Prefix (උදා: INV / TMS)</label>
+            <input type="text" id="profBillPrefix" placeholder="INV" />
+          </div>
+          <div>
+            <label>Default Printer වර්ගය (Edit වලින් තෝරන Printer)</label>
+            <select id="profPrinterSize">
+              <option value="58mm">58mm Mini Thermal Printer</option>
+              <option value="80mm">80mm Thermal Printer</option>
+              <option value="normal">Normal Printer (A4 / Inkjet / Laser)</option>
+            </select>
+          </div>
+          <div>
+            <label>බිල්පතේ පහළ සටහන (Footer Message)</label>
+            <input type="text" id="profFooterNote" placeholder="Thank you for your business!" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-success" onclick="saveShopProfile()">Profile Save කරන්න</button>
+          <button type="button" class="btn btn-warning" onclick="prepareForAnotherBusiness()">වෙනත් ව්‍යාපාරයකට Reset කරන්න</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav no-print">
+    <button class="nav-btn" data-tab="budget" onclick="switchTab('budget')">
+      <span>🏠</span>
+      <span>Shop</span>
+    </button>
+    <button class="nav-btn" data-tab="customers" onclick="switchTab('customers')">
+      <span>👥</span>
+      <span>Customers</span>
+    </button>
+    <button type="button" class="nav-center-btn" data-tab="invoice" title="නව බිලක් සකස් කරන්න" onclick="switchTab('invoice')">
+      <span>🧾</span>
+    </button>
+    <button class="nav-btn active" data-tab="inventory" onclick="switchTab('inventory')">
+      <span>🛍️</span>
+      <span>Inventory</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+      <span>👤</span>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <div id="printArea"></div>
+
+  <div id="editActionModal" class="modal-backdrop" onclick="closeEditActionModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h3 id="editActionModalTitle" style="margin:0; font-size:1rem; color:var(--primary);"></h3>
+        <button type="button" class="btn btn-light btn-sm" onclick="closeEditActionModal()">✕</button>
+      </div>
+      <div id="editActionModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const KEYS = {
+      profile: 'tms_v10_profile',
+      items: 'tms_v10_items',
+      customers: 'tms_v10_customers',
+      bills: 'tms_v10_bills',
+      transactions: 'tms_v10_transactions',
+      invCounter: 'tms_v10_inv_counter'
+    };
+
+    const DEFAULT_PROFILE = {
+      shopName: 'TMS production',
+      regNo: '',
+      ownerName: 'D.M.L.C Dissanayaka',
+      phone: '0765395558',
+      smsPhone: '',
+      email: '',
+      address: '',
+      billPrefix: 'INV',
+      printerSize: '58mm',
+      footerNote: 'Thank you for your business!',
+      logoDataUrl: '',
+      editPin: '1234'
+    };
+
+    let shopProfile = { ...DEFAULT_PROFILE };
+    let items = [];
+    let customers = [];
+    let bills = [];
+    let transactions = [];
+    let soldLines = [];
+    let returnLines = [];
+    let invSortMode = 'name';
+    let selectedShopDate = '';
+    let editUnlockedForSession = false;
+    let lastKnownTodayIso = '';
+
+    // Draft state for editing a saved bill with items & stock recalculation
+    let editingBillDraft = null;
+
+    function getDateTimeParts(d = new Date()) {
+      const pad = (n) => String(n).padStart(2, '0');
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const datePretty = `${pad(d.getDate())} ${months[d.getMonth()]} ${d.getFullYear()}`;
+      const dateIso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      let h = d.getHours();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      const timeStr = `${h}:${pad(d.getMinutes())} ${ampm}`;
+      const fullStr = `${dateIso} | ${h}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${ampm}`;
+      return { datePretty, dateIso, timeStr, fullStr };
+    }
+
+    function getTodayIso() {
+      return getDateTimeParts(new Date()).dateIso;
+    }
+
+    function formatIsoDateLabel(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (isNaN(d.getTime())) return isoDate;
+      return getDateTimeParts(d).datePretty + ` (${isoDate})`;
+    }
+
+    function extractDateIso(record) {
+      if (record && record.dateIso) return record.dateIso;
+      if (record && record.fullDateTime) {
+        const m = String(record.fullDateTime).match(/\d{4}-\d{2}-\d{2}/);
+        if (m) return m[0];
+      }
+      if (record && record.createdAt) {
+        const m = String(record.createdAt).match(/\d{4}-\d{2}-\d{2}/);
+        if (m) return m[0];
+      }
+      return getTodayIso();
+    }
+
+    function updateClock() {
+      const parts = getDateTimeParts(new Date());
+      const clock = document.getElementById('liveClock');
+      if (clock) clock.textContent = parts.fullStr;
+
+      if (lastKnownTodayIso && lastKnownTodayIso !== parts.dateIso) {
+        lastKnownTodayIso = parts.dateIso;
+        selectedShopDate = parts.dateIso;
+        renderSavedBills();
+        renderBudgetTab();
+      } else if (!lastKnownTodayIso) {
+        lastKnownTodayIso = parts.dateIso;
+        selectedShopDate = parts.dateIso;
+      }
+    }
+
+    function fmtLkr(val) {
+      const n = Number(val) || 0;
+      return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' LKR';
+    }
+
+    function saveStorage() {
+      localStorage.setItem(KEYS.profile, JSON.stringify(shopProfile));
+      localStorage.setItem(KEYS.items, JSON.stringify(items));
+      localStorage.setItem(KEYS.customers, JSON.stringify(customers));
+      localStorage.setItem(KEYS.bills, JSON.stringify(bills));
+      localStorage.setItem(KEYS.transactions, JSON.stringify(transactions));
+    }
+
+    function loadStorage() {
+      const savedProf = JSON.parse(localStorage.getItem(KEYS.profile) || 'null');
+      shopProfile = { ...DEFAULT_PROFILE, ...(savedProf || {}) };
+      if (!shopProfile.editPin) shopProfile.editPin = '1234';
+      items = JSON.parse(localStorage.getItem(KEYS.items) || '[]');
+      customers = JSON.parse(localStorage.getItem(KEYS.customers) || '[]');
+      bills = JSON.parse(localStorage.getItem(KEYS.bills) || '[]').map(b => ({
+        ...b,
+        dateIso: extractDateIso(b)
+      }));
+      transactions = JSON.parse(localStorage.getItem(KEYS.transactions) || '[]').map(t => ({
+        ...t,
+        dateIso: extractDateIso(t)
+      }));
+
+      lastKnownTodayIso = getTodayIso();
+      selectedShopDate = lastKnownTodayIso;
+
+      applyProfileToUi();
+      syncShopDatePicker();
+    }
+
+    function refreshAllViewsAfterRestore() {
+      applyProfileToUi();
+      syncShopDatePicker();
+      populateSelects();
+      onPaymentTypeChange();
+      renderInventoryList();
+      renderCustomersList();
+      renderBillCalculator();
+      renderSavedBills();
+      renderBudgetTab();
+    }
+
+    /* ================= STOCK & SOLD COUNT HELPERS ================= */
+    function findMatchingInventoryItem(line) {
+      if (!line) return null;
+      if (line.itemId) {
+        const byId = items.find(i => i.id === line.itemId);
+        if (byId) return byId;
+      }
+      if (line.name) {
+        return items.find(i => (i.name || '').trim().toLowerCase() === String(line.name).trim().toLowerCase()) || null;
+      }
+      return null;
+    }
+
+    function applySoldLinesToInventory(linesToApply, direction) {
+      const dir = direction >= 0 ? 1 : -1;
+      (linesToApply || []).forEach(sl => {
+        const target = findMatchingInventoryItem(sl);
+        if (!target) return;
+        const q = Number(sl.qty) || 0;
+        if (q === 0) return;
+
+        const currentStock = Number(target.qty) || 0;
+        const currentSold = Number(target.soldCount) || 0;
+
+        target.qty = Math.max(0, currentStock + (dir * q));
+        target.soldCount = Math.max(0, currentSold - (dir * q));
+      });
+    }
+
+    /* ================= BACKUP / RESTORE & CSV / EXCEL EXPORT ================= */
+    function openBackupExportModal() {
+      openActionModal('💾 JSON Backup / Restore & CSV / Excel Export', `
+        <div class="backup-box">
+          <div class="backup-box-title">1. Full JSON Backup (සම්පූර්ණ Backup File)</div>
+          <div class="backup-box-desc">
+            Profile, Inventory, Customers, Bills, Transactions සහ Invoice Counter සියල්ල එක <strong>.json</strong> file එකක් ලෙස Download කරගන්න.
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadJsonBackup()">⬇️ Download JSON Backup</button>
+          </div>
+        </div>
+
+        <div class="backup-box">
+          <div class="backup-box-title">2. Restore from JSON Backup (Backup File එකකින් Restore කිරීම)</div>
+          <div class="backup-box-desc">
+            කලින් Save කරගත් <strong>.json</strong> backup file එකක් තෝරා දත්ත නැවත App එකට ගන්න.
+          </div>
+          <label for="jsonRestoreFileInput" class="btn btn-warning btn-sm" style="cursor:pointer; margin:0;">
+            ⬆️ Choose JSON Backup File & Restore
+          </label>
+          <input type="file" id="jsonRestoreFileInput" accept=".json,application/json" style="display:none;" onchange="handleJsonRestoreFile(event)" />
+        </div>
+
+        <div class="backup-box">
+          <div class="backup-box-title">3. Excel (.xls) & CSV Export</div>
+          <div class="backup-box-desc">
+            Microsoft Excel / Google Sheets වලින් කෙලින්ම විවෘත කළ හැකි Excel (.xls) හෝ CSV reports download කරන්න.
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" class="btn btn-success btn-sm" onclick="exportAllToExcelXls()">📊 Export Full Report (Excel .xls)</button>
+            <button type="button" class="btn btn-light btn-sm" onclick="exportBillsCsv()">📄 Bills CSV</button>
+            <button type="button" class="btn btn-light btn-sm" onclick="exportInventoryCsv()">📦 Inventory CSV</button>
+            <button type="button" class="btn btn-light btn-sm" onclick="exportCustomersCsv()">👥 Customers CSV</button>
+            <button type="button" class="btn btn-light btn-sm" onclick="exportTransactionsCsv()">💰 Budget/Tx CSV</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function slugifyShopName(name) {
+      const cleaned = String(name || 'business')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+      return cleaned || 'business';
+    }
+
+    function triggerFileDownload(filename, mimeType, contentOrBlob) {
+      const blob = contentOrBlob instanceof Blob
+        ? contentOrBlob
+        : new Blob([contentOrBlob], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadJsonBackup() {
+      const nowParts = getDateTimeParts(new Date());
+      const payload = {
+        app: 'Customizable Business Billing & Budget App',
+        schemaVersion: 'tms_v10',
+        exportedAt: nowParts.fullStr,
+        invCounter: Number(localStorage.getItem(KEYS.invCounter) || '1'),
+        profile: shopProfile,
+        items,
+        customers,
+        bills,
+        transactions
+      };
+      const fileName = `${slugifyShopName(shopProfile.shopName)}_backup_${nowParts.dateIso}.json`;
+      triggerFileDownload(fileName, 'application/json;charset=utf-8', JSON.stringify(payload, null, 2));
+      alert(`JSON Backup file එක Download වුණා:\n${fileName}`);
+    }
+
+    function handleJsonRestoreFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object') {
+            alert('වලංගු නොවන JSON file එකකි.');
+            return;
+          }
+
+          const hasDataArrays = Array.isArray(parsed.items) || Array.isArray(parsed.bills) || Array.isArray(parsed.customers) || Array.isArray(parsed.transactions);
+          if (!parsed.profile && !hasDataArrays) {
+            alert('මෙම JSON file එකේ App දත්ත හමු නොවීය.');
+            return;
+          }
+
+          if (!confirm('දැනට App එකේ ඇති දත්ත වෙනුවට Backup file එකේ දත්ත Restore කරන්නද?')) {
+            event.target.value = '';
+            return;
+          }
+
+          shopProfile = { ...DEFAULT_PROFILE, ...(parsed.profile || {}) };
+          if (!shopProfile.editPin) shopProfile.editPin = '1234';
+
+          items = Array.isArray(parsed.items) ? parsed.items : [];
+          customers = Array.isArray(parsed.customers) ? parsed.customers : [];
+          bills = Array.isArray(parsed.bills)
+            ? parsed.bills.map(b => ({ ...b, dateIso: extractDateIso(b) }))
+            : [];
+          transactions = Array.isArray(parsed.transactions)
+            ? parsed.transactions.map(t => ({ ...t, dateIso: extractDateIso(t) }))
+            : [];
+
+          const counterVal = Number(parsed.invCounter);
+          if (!isNaN(counterVal) && counterVal >= 1) {
+            localStorage.setItem(KEYS.invCounter, String(Math.floor(counterVal)));
+          }
+
+          selectedShopDate = getTodayIso();
+          saveStorage();
+          refreshAllViewsAfterRestore();
+          closeEditActionModal();
+          alert('JSON Backup එක සාර්ථකව Restore කරන ලදී!');
+        } catch (err) {
+          console.error(err);
+          alert('JSON file එක කියවීමට නොහැකි විය. File එක නිවැරදි JSON format එකේ තිබේදැයි පරීක්ෂා කරන්න.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function toCsvCell(val) {
+      const s = String(val === undefined || val === null ? '' : val);
+      const escaped = s.replace(/"/g, '""');
+      return `"${escaped}"`;
+    }
+
+    function buildCsvString(headers, rows) {
+      const bom = '\uFEFF';
+      const lines = [headers.map(toCsvCell).join(',')];
+      rows.forEach(r => {
+        lines.push(r.map(toCsvCell).join(','));
+      });
+      return bom + lines.join('\r\n');
+    }
+
+    function exportBillsCsv() {
+      const nowIso = getTodayIso();
+      const headers = [
+        'Bill No', 'Date', 'Time', 'Payment Type', 'Customer Name', 'Address', 'Phone',
+        'Sold Items Summary', 'Returned Items Summary', 'Items Total (LKR)',
+        'Discount (LKR)', 'Returns Total (LKR)', 'Grand Total (LKR)', 'Paid (LKR)', 'Balance (LKR)'
+      ];
+      const rows = bills.map(b => {
+        const soldStr = (b.soldLines || []).map(l => `${l.name} (${l.qty}x${Number(l.rate).toFixed(2)})`).join(' | ');
+        const retStr = (b.returnLines || []).map(l => `${l.name} [${l.status}] (${l.qty}x${Number(l.rate).toFixed(2)})`).join(' | ');
+        const grossVal = b.itemsGrossTotal !== undefined
+          ? Number(b.itemsGrossTotal)
+          : (b.soldLines || []).reduce((a, l) => a + (Number(l.total) || 0), 0);
+        const retVal = b.returnsTotal !== undefined
+          ? Number(b.returnsTotal)
+          : (b.returnLines || []).reduce((a, l) => a + (Number(l.total) || 0), 0);
+
+        return [
+          b.billNo || '',
+          extractDateIso(b),
+          b.timeStr || '',
+          formatPaymentTypeLabel(b.paymentType || 'cash'),
+          b.customerName || '',
+          b.customerAddress || '',
+          b.customerPhone || '',
+          soldStr,
+          retStr,
+          grossVal.toFixed(2),
+          (Number(b.discount) || 0).toFixed(2),
+          retVal.toFixed(2),
+          (Number(b.grandTotal) || 0).toFixed(2),
+          (Number(b.paid) || 0).toFixed(2),
+          (Number(b.balance) || 0).toFixed(2)
+        ];
+      });
+      const csv = buildCsvString(headers, rows);
+      triggerFileDownload(`${slugifyShopName(shopProfile.shopName)}_bills_${nowIso}.csv`, 'text/csv;charset=utf-8', csv);
+    }
+
+    function exportInventoryCsv() {
+      const nowIso = getTodayIso();
+      const headers = ['ID', 'Item Name', 'Category', 'Retail Price (LKR)', 'Cost Price (LKR)', 'Stock Qty', 'Sold Count', 'Unit', 'SKU', 'Brand'];
+      const rows = items.map(it => [
+        it.id || '',
+        it.name || '',
+        it.category || '',
+        (Number(it.retailPrice) || 0).toFixed(2),
+        (Number(it.costPrice) || 0).toFixed(2),
+        Number(it.qty) || 0,
+        Number(it.soldCount) || 0,
+        it.unit || '',
+        it.sku || '',
+        it.brand || ''
+      ]);
+      const csv = buildCsvString(headers, rows);
+      triggerFileDownload(`${slugifyShopName(shopProfile.shopName)}_inventory_${nowIso}.csv`, 'text/csv;charset=utf-8', csv);
+    }
+
+    function exportCustomersCsv() {
+      const nowIso = getTodayIso();
+      const headers = ['Customer / Shop Name', 'Address', 'Phone', 'Contact / Note', 'Total Bills', 'Total Billed (LKR)'];
+      const rows = customers.map(c => {
+        const custBills = bills.filter(b => (b.customerName || '').trim().toLowerCase() === (c.shopName || '').trim().toLowerCase());
+        const totalBilled = custBills.reduce((a, b) => a + (Number(b.grandTotal) || 0), 0);
+        return [
+          c.shopName || '',
+          c.address || '',
+          c.phone || '',
+          c.contactName || '',
+          custBills.length,
+          totalBilled.toFixed(2)
+        ];
+      });
+      const csv = buildCsvString(headers, rows);
+      triggerFileDownload(`${slugifyShopName(shopProfile.shopName)}_customers_${nowIso}.csv`, 'text/csv;charset=utf-8', csv);
+    }
+
+    function exportTransactionsCsv() {
+      const nowIso = getTodayIso();
+      const headers = ['Date', 'Created At', 'Type', 'Title / Description', 'Amount (LKR)'];
+      const rows = transactions.map(t => [
+        extractDateIso(t),
+        t.createdAt || '',
+        t.type === 'income' ? 'Income' : 'Expense',
+        t.title || '',
+        (Number(t.amount) || 0).toFixed(2)
+      ]);
+      const csv = buildCsvString(headers, rows);
+      triggerFileDownload(`${slugifyShopName(shopProfile.shopName)}_budget_transactions_${nowIso}.csv`, 'text/csv;charset=utf-8', csv);
+    }
+
+    function exportAllToExcelXls() {
+      const nowParts = getDateTimeParts(new Date());
+      const billsRowsHtml = bills.map(b => {
+        const soldStr = (b.soldLines || []).map(l => `${l.name} (${l.qty}x${Number(l.rate).toFixed(2)})`).join('; ');
+        const retStr = (b.returnLines || []).map(l => `${l.name} [${l.status}] (${l.qty}x${Number(l.rate).toFixed(2)})`).join('; ');
+        return `
+          <tr>
+            <td>${esc(b.billNo)}</td>
+            <td>${esc(extractDateIso(b))}</td>
+            <td>${esc(b.timeStr || '')}</td>
+            <td>${esc(formatPaymentTypeLabel(b.paymentType || 'cash'))}</td>
+            <td>${esc(b.customerName || '')}</td>
+            <td>${esc(b.customerAddress || '')}</td>
+            <td>${esc(b.customerPhone || '')}</td>
+            <td>${esc(soldStr)}</td>
+            <td>${esc(retStr)}</td>
+            <td>${(Number(b.discount) || 0).toFixed(2)}</td>
+            <td>${(Number(b.grandTotal) || 0).toFixed(2)}</td>
+            <td>${(Number(b.paid) || 0).toFixed(2)}</td>
+            <td>${(Number(b.balance) || 0).toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const invRowsHtml = items.map(it => `
+        <tr>
+          <td>${esc(it.name || '')}</td>
+          <td>${esc(it.category || '')}</td>
+          <td>${(Number(it.retailPrice) || 0).toFixed(2)}</td>
+          <td>${(Number(it.costPrice) || 0).toFixed(2)}</td>
+          <td>${Number(it.qty) || 0}</td>
+          <td>${Number(it.soldCount) || 0}</td>
+          <td>${esc(it.unit || '')}</td>
+          <td>${esc(it.sku || '')}</td>
+          <td>${esc(it.brand || '')}</td>
+        </tr>
+      `).join('');
+
+      const custRowsHtml = customers.map(c => {
+        const custBills = bills.filter(b => (b.customerName || '').trim().toLowerCase() === (c.shopName || '').trim().toLowerCase());
+        const totalBilled = custBills.reduce((a, b) => a + (Number(b.grandTotal) || 0), 0);
+        return `
+          <tr>
+            <td>${esc(c.shopName || '')}</td>
+            <td>${esc(c.address || '')}</td>
+            <td>${esc(c.phone || '')}</td>
+            <td>${esc(c.contactName || '')}</td>
+            <td>${custBills.length}</td>
+            <td>${totalBilled.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const txRowsHtml = transactions.map(t => `
+        <tr>
+          <td>${esc(extractDateIso(t))}</td>
+          <td>${esc(t.createdAt || '')}</td>
+          <td>${t.type === 'income' ? 'Income' : 'Expense'}</td>
+          <td>${esc(t.title || '')}</td>
+          <td>${(Number(t.amount) || 0).toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      const htmlDoc = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <style>
+            table { border-collapse: collapse; margin-bottom: 20px; width: 100%; }
+            th, td { border: 1px solid #888; padding: 6px; font-size: 11px; }
+            th { background: #ede9fe; font-weight: bold; }
+            h2 { color: #3b0764; font-family: sans-serif; }
+          </style>
+        </head>
+        <body>
+          <h2>${esc(shopProfile.shopName || 'Business')} — Full Report (${esc(nowParts.fullStr)})</h2>
+
+          <h3>1. Bills (${bills.length})</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Bill No</th><th>Date</th><th>Time</th><th>Payment Type</th><th>Customer</th>
+                <th>Address</th><th>Phone</th><th>Sold Items</th><th>Returned Items</th>
+                <th>Discount</th><th>Grand Total</th><th>Paid</th><th>Balance</th>
+              </tr>
+            </thead>
+            <tbody>${billsRowsHtml || '<tr><td colspan="13">No bills</td></tr>'}</tbody>
+          </table>
+
+          <h3>2. Inventory (${items.length})</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Item Name</th><th>Category</th><th>Retail Price</th><th>Cost Price</th>
+                <th>Stock Qty</th><th>Sold Count</th><th>Unit</th><th>SKU</th><th>Brand</th>
+              </tr>
+            </thead>
+            <tbody>${invRowsHtml || '<tr><td colspan="9">No items</td></tr>'}</tbody>
+          </table>
+
+          <h3>3. Customers (${customers.length})</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Shop / Customer Name</th><th>Address</th><th>Phone</th><th>Note</th><th>Bills Count</th><th>Total Billed</th>
+              </tr>
+            </thead>
+            <tbody>${custRowsHtml || '<tr><td colspan="6">No customers</td></tr>'}</tbody>
+          </table>
+
+          <h3>4. Budget / Income & Expenses (${transactions.length})</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th><th>Created At</th><th>Type</th><th>Description</th><th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>${txRowsHtml || '<tr><td colspan="5">No transactions</td></tr>'}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const fileName = `${slugifyShopName(shopProfile.shopName)}_report_${nowParts.dateIso}.xls`;
+      triggerFileDownload(fileName, 'application/vnd.ms-excel;charset=utf-8', '\uFEFF' + htmlDoc);
+    }
+
+    function syncShopDatePicker() {
+      const picker = document.getElementById('shopDatePicker');
+      if (picker && selectedShopDate) {
+        picker.value = selectedShopDate;
+      }
+    }
+
+    function getNextBillNoValue() {
+      const c = Number(localStorage.getItem(KEYS.invCounter) || '1');
+      const prefix = (shopProfile.billPrefix || 'INV').toUpperCase();
+      return prefix + String(c).padStart(4, '0');
+    }
+
+    function applyProfileToUi() {
+      document.title = `${shopProfile.shopName || 'Business'} - Billing & Budget App`;
+      document.getElementById('headerShopName').textContent = shopProfile.shopName || 'Business Name';
+
+      const subParts = [];
+      if (shopProfile.phone) subParts.push('දු.ක ' + shopProfile.phone);
+      if (shopProfile.ownerName) subParts.push(shopProfile.ownerName);
+      const subText = subParts.join(' • ') || 'Business Billing App';
+      document.getElementById('headerSubInfo').textContent = subText;
+
+      const sumShopEl = document.getElementById('profileSummaryShopName');
+      const sumSubEl = document.getElementById('profileSummarySub');
+      if (sumShopEl) sumShopEl.textContent = shopProfile.shopName || 'Business Name';
+      if (sumSubEl) sumSubEl.textContent = subText;
+
+      const hLogo = document.getElementById('headerLogoImg');
+      if (shopProfile.logoDataUrl) {
+        hLogo.src = shopProfile.logoDataUrl;
+        hLogo.style.display = 'block';
+      } else {
+        hLogo.style.display = 'none';
+      }
+
+      const pPrev = document.getElementById('profileLogoPreview');
+      if (pPrev) {
+        pPrev.src = shopProfile.logoDataUrl || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="%23ede9fe"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%234c1d95" font-size="16" font-family="sans-serif">LOGO</text></svg>';
+      }
+
+      document.getElementById('profShopName').value = shopProfile.shopName || '';
+      document.getElementById('profRegNo').value = shopProfile.regNo || '';
+      document.getElementById('profOwnerName').value = shopProfile.ownerName || '';
+      document.getElementById('profPhone').value = shopProfile.phone || '';
+      document.getElementById('profSmsPhone').value = shopProfile.smsPhone || '';
+      document.getElementById('profEmail').value = shopProfile.email || '';
+      document.getElementById('profAddress').value = shopProfile.address || '';
+      document.getElementById('profBillPrefix').value = shopProfile.billPrefix || 'INV';
+      const pSize = shopProfile.printerSize || '58mm';
+      if (document.getElementById('profPrinterSize')) {
+        document.getElementById('profPrinterSize').value = pSize;
+      }
+      const savePrintBtn = document.getElementById('saveAndSelectedPrintBtn');
+      if (savePrintBtn) {
+        savePrintBtn.textContent = '🖨️ Save & Print: Profile';
+      }
+      document.getElementById('profFooterNote').value = shopProfile.footerNote || 'Thank you for your business!';
+
+      onPaymentTypeChange();
+      renderBillCalculator();
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        shopProfile.logoDataUrl = e.target.result;
+        document.getElementById('profileLogoPreview').src = shopProfile.logoDataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearProfileLogo() {
+      shopProfile.logoDataUrl = '';
+      document.getElementById('profileLogoInput').value = '';
+      applyProfileToUi();
+    }
+
+    function saveShopProfile() {
+      const shopName = document.getElementById('profShopName').value.trim();
+      if (!shopName) {
+        alert('කරුණාකර සාප්පුවේ නම ඇතුළත් කරන්න.');
+        return;
+      }
+      shopProfile.shopName = shopName;
+      shopProfile.regNo = document.getElementById('profRegNo').value.trim();
+      shopProfile.ownerName = document.getElementById('profOwnerName').value.trim();
+      shopProfile.phone = document.getElementById('profPhone').value.trim();
+      shopProfile.smsPhone = document.getElementById('profSmsPhone').value.trim();
+      shopProfile.email = document.getElementById('profEmail').value.trim();
+      shopProfile.address = document.getElementById('profAddress').value.trim();
+      shopProfile.billPrefix = (document.getElementById('profBillPrefix').value.trim() || 'INV').toUpperCase();
+      shopProfile.printerSize = document.getElementById('profPrinterSize')?.value || '58mm';
+      shopProfile.footerNote = document.getElementById('profFooterNote').value.trim() || 'Thank you for your business!';
+
+      saveStorage();
+      applyProfileToUi();
+      alert('සාප්පුවේ Profile විස්තර Save කරන ලදී.');
+      switchTab('profile');
+    }
+
+    function prepareForAnotherBusiness() {
+      if (!confirm('වෙනත් ව්‍යාපාරයකට ලබා දීමට මෙහි ඇති සියලුම Bills, Items, Customers සහ Transactions මකා දමා Profile එක හිස් කරන්නද?')) {
+        return;
+      }
+      items = [];
+      customers = [];
+      bills = [];
+      transactions = [];
+      soldLines = [];
+      returnLines = [];
+      editingBillDraft = null;
+      selectedShopDate = getTodayIso();
+      syncShopDatePicker();
+      localStorage.setItem(KEYS.invCounter, '1');
+
+      shopProfile = {
+        shopName: 'New Business',
+        regNo: '',
+        ownerName: '',
+        phone: '',
+        smsPhone: '',
+        email: '',
+        address: '',
+        billPrefix: 'INV',
+        printerSize: '58mm',
+        footerNote: 'Thank you for your business!',
+        logoDataUrl: '',
+        editPin: '1234'
+      };
+
+      document.getElementById('billCustomerName').value = '';
+      document.getElementById('billCustomerAddress').value = '';
+      document.getElementById('billCustomerPhone').value = '';
+      saveStorage();
+      applyProfileToUi();
+      populateSelects();
+      renderInventoryList();
+      renderCustomersList();
+      renderSavedBills();
+      renderBudgetTab();
+      alert('App එක වෙනත් ව්‍යාපාරයකට සූදානම් කරන ලදී.');
+    }
+
+    function switchTab(tab) {
+      editUnlockedForSession = false;
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.nav-center-btn').forEach(b => b.classList.remove('active-center'));
+
+      document.getElementById('tab-' + tab).classList.add('active');
+      const activeNavTab = tab === 'profile-edit' ? 'profile' : tab;
+      document.querySelectorAll(`.nav-btn[data-tab="${activeNavTab}"]`).forEach(b => b.classList.add('active'));
+      document.querySelectorAll(`.nav-center-btn[data-tab="${activeNavTab}"]`).forEach(b => b.classList.add('active-center'));
+
+      if (tab === 'inventory') {
+        renderInventoryList();
+      } else if (tab === 'invoice') {
+        populateSelects();
+        onBillItemSelect();
+        onPaymentTypeChange();
+        renderBillCalculator();
+      } else if (tab === 'customers') {
+        renderCustomersList();
+      } else if (tab === 'budget') {
+        selectedShopDate = getTodayIso();
+        syncShopDatePicker();
+        renderBudgetTab();
+      } else if (tab === 'profile' || tab === 'profile-edit') {
+        applyProfileToUi();
+        renderSavedBills();
+      }
+    }
+
+    function populateSelects() {
+      const bItemSel = document.getElementById('billItemSelect');
+      const rItemSel = document.getElementById('returnItemSelect');
+
+      const curB = bItemSel.value;
+      const curR = rItemSel.value;
+
+      bItemSel.innerHTML = '<option value="">-- භාණ්ඩයක් තෝරන්න --</option>';
+      rItemSel.innerHTML = '<option value="">-- භාණ්ඩයක් තෝරන්න --</option>';
+
+      items.forEach(it => {
+        const rate = Number(it.retailPrice) || 0;
+        const o1 = document.createElement('option');
+        o1.value = it.id;
+        o1.textContent = `${it.name} (${rate.toFixed(2)} LKR)`;
+        bItemSel.appendChild(o1);
+
+        const o2 = document.createElement('option');
+        o2.value = it.id;
+        o2.textContent = `${it.name} (${rate.toFixed(2)} LKR)`;
+        rItemSel.appendChild(o2);
+      });
+
+      if (curB && items.some(x => x.id === curB)) bItemSel.value = curB;
+      if (curR && items.some(x => x.id === curR)) rItemSel.value = curR;
+      onBillItemSelect();
+    }
+
+    function openAddItemForm() {
+      resetDetailedItemForm();
+      document.getElementById('addItemFormCard').style.display = 'block';
+      document.getElementById('itemName').focus();
+    }
+
+    function closeAddItemForm() {
+      document.getElementById('addItemFormCard').style.display = 'none';
+      resetDetailedItemForm();
+    }
+
+    function saveDetailedItem() {
+      const name = document.getElementById('itemName').value.trim();
+      const category = document.getElementById('itemCategory').value.trim() || 'General';
+      const retailPrice = parseFloat(document.getElementById('itemRetailPrice').value) || 0;
+      const qty = parseFloat(document.getElementById('itemQty').value) || 0;
+      const costPrice = parseFloat(document.getElementById('itemCostPrice').value) || 0;
+      const unit = document.getElementById('itemUnit').value;
+      const sku = document.getElementById('itemSku').value.trim();
+      const brand = document.getElementById('itemBrand').value.trim();
+      const editId = document.getElementById('editItemId').value;
+
+      if (!name) {
+        alert('කරුණාකර නිෂ්පාදනයේ නාමය ඇතුළත් කරන්න.');
+        return;
+      }
+
+      if (editId) {
+        items = items.map(it => it.id === editId ? {
+          ...it, name, category, retailPrice, qty, costPrice, unit, sku, brand
+        } : it);
+      } else {
+        items.unshift({
+          id: 'itm_' + Date.now(),
+          name,
+          category,
+          retailPrice,
+          qty,
+          soldCount: 0,
+          costPrice,
+          unit,
+          sku,
+          brand,
+          createdAt: getDateTimeParts(new Date()).fullStr
+        });
+      }
+
+      saveStorage();
+      closeAddItemForm();
+      renderInventoryList();
+      populateSelects();
+    }
+
+    function resetDetailedItemForm() {
+      document.getElementById('itemFormHeading').textContent = 'නව භාණ්ඩයක් ඇතුළත් කිරීම';
+      document.getElementById('editItemId').value = '';
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemCategory').value = '';
+      document.getElementById('itemRetailPrice').value = '';
+      document.getElementById('itemQty').value = '';
+      document.getElementById('itemCostPrice').value = '';
+      document.getElementById('itemUnit').value = 'ඒකක';
+      document.getElementById('itemSku').value = '';
+      document.getElementById('itemBrand').value = '';
+      document.getElementById('saveItemBtn').textContent = 'Save Item';
+    }
+
+    function cycleInventorySort() {
+      if (invSortMode === 'name') invSortMode = 'qty';
+      else if (invSortMode === 'qty') invSortMode = 'sold';
+      else invSortMode = 'name';
+      renderInventoryList();
+    }
+
+    function formatCompactQty(n) {
+      const val = Number(n) || 0;
+      return Number.isInteger(val) ? String(val) : val.toFixed(1);
+    }
+
+    function renderInventoryList() {
+      const container = document.getElementById('inventoryListContainer');
+      const q = (document.getElementById('invSearchInput')?.value || '').toLowerCase().trim();
+
+      let list = items.filter(it =>
+        !q ||
+        (it.name || '').toLowerCase().includes(q) ||
+        (it.category || '').toLowerCase().includes(q) ||
+        (it.sku || '').toLowerCase().includes(q)
+      );
+
+      if (invSortMode === 'qty') {
+        list = [...list].sort((a, b) => (Number(b.qty) || 0) - (Number(a.qty) || 0));
+      } else if (invSortMode === 'sold') {
+        list = [...list].sort((a, b) => (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0));
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-msg">භාණ්ඩ ලැයිස්තුව හිස්ය. ඉහළ ඇති "+" බොත්තම ඔබා භාණ්ඩ ඇතුළත් කරන්න.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(it => `
+        <div class="inv-item-card" style="cursor:default;">
+          <div class="inv-item-name">${esc(it.name)}</div>
+          <div class="inv-item-meta-row">
+            <div class="inv-meta-price">
+              <span style="color:#6d28d9;">🛍️</span>
+              <span>${fmtLkr(it.retailPrice)}</span>
+            </div>
+            <div class="inv-meta-qty">
+              <span>👜</span>
+              <span>${formatCompactQty(it.qty)}</span>
+            </div>
+            <div class="inv-meta-sold">
+              <span>🛒</span>
+              <span>${formatCompactQty(it.soldCount || 0)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openAddCustomerForm() {
+      resetCustomerForm();
+      document.getElementById('addCustomerFormCard').style.display = 'block';
+      document.getElementById('custShopName').focus();
+    }
+
+    function closeAddCustomerForm() {
+      document.getElementById('addCustomerFormCard').style.display = 'none';
+      resetCustomerForm();
+    }
+
+    function handleCustomerNameInput() {
+      const inputEl = document.getElementById('billCustomerName');
+      const listEl = document.getElementById('customerSuggestList');
+      const query = inputEl.value.trim().toLowerCase();
+
+      renderBillCalculator();
+
+      if (customers.length === 0) {
+        listEl.style.display = 'none';
+        return;
+      }
+
+      const matches = customers.filter(c =>
+        !query ||
+        c.shopName.toLowerCase().includes(query) ||
+        (c.address || '').toLowerCase().includes(query) ||
+        (c.phone || '').toLowerCase().includes(query)
+      );
+
+      if (matches.length === 0) {
+        listEl.style.display = 'none';
+        return;
+      }
+
+      listEl.innerHTML = matches.slice(0, 8).map(c => `
+        <div class="autocomplete-item" onclick="selectSuggestedCustomer('${c.id}')">
+          <div><strong>${esc(c.shopName)}</strong></div>
+          <div class="autocomplete-sub">${esc(c.address || '')}${c.phone ? ' • ' + esc(c.phone) : ''}</div>
+        </div>
+      `).join('');
+
+      listEl.style.display = 'block';
+    }
+
+    function selectSuggestedCustomer(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('billCustomerName').value = c.shopName;
+      document.getElementById('billCustomerAddress').value = c.address || '';
+      document.getElementById('billCustomerPhone').value = c.phone || '';
+      document.getElementById('customerSuggestList').style.display = 'none';
+      renderBillCalculator();
+    }
+
+    document.addEventListener('click', function(e) {
+      const wrap = document.querySelector('.autocomplete-wrap');
+      const listEl = document.getElementById('customerSuggestList');
+      if (wrap && listEl && !wrap.contains(e.target)) {
+        listEl.style.display = 'none';
+      }
+    });
+
+    function autoUpsertCustomerFromBill(shopName, address, phone) {
+      const cleanName = shopName.trim();
+      const cleanAddr = address.trim();
+      const cleanPhone = phone.trim();
+      if (!cleanName) return;
+
+      const existingIdx = customers.findIndex(
+        c => c.shopName.trim().toLowerCase() === cleanName.toLowerCase()
+      );
+
+      if (existingIdx >= 0) {
+        customers[existingIdx] = {
+          ...customers[existingIdx],
+          shopName: cleanName,
+          address: cleanAddr || customers[existingIdx].address || '',
+          phone: cleanPhone || customers[existingIdx].phone || ''
+        };
+      } else {
+        customers.unshift({
+          id: 'cust_' + Date.now(),
+          shopName: cleanName,
+          address: cleanAddr,
+          contactName: '',
+          phone: cleanPhone,
+          createdAt: getDateTimeParts(new Date()).fullStr
+        });
+      }
+    }
+
+    function saveCustomer() {
+      const shopName = document.getElementById('custShopName').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const contactName = document.getElementById('custContactName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const editId = document.getElementById('editCustomerId').value;
+
+      if (!shopName || !address) {
+        alert('කරුණාකර පාරිභෝගිකයාගේ / කඩේ නම සහ ලිපිනය යන දෙකම ඇතුළත් කරන්න.');
+        return;
+      }
+
+      if (editId) {
+        customers = customers.map(c => c.id === editId ? { ...c, shopName, phone, contactName, address } : c);
+      } else {
+        customers.unshift({
+          id: 'cust_' + Date.now(),
+          shopName,
+          phone,
+          contactName,
+          address,
+          createdAt: getDateTimeParts(new Date()).fullStr
+        });
+      }
+
+      saveStorage();
+      closeAddCustomerForm();
+      renderCustomersList();
+    }
+
+    function resetCustomerForm() {
+      document.getElementById('customerFormHeading').textContent = 'නව පාරිභෝගිකයෙකු ඇතුළත් කිරීම';
+      document.getElementById('editCustomerId').value = '';
+      document.getElementById('custShopName').value = '';
+      document.getElementById('custAddress').value = '';
+      document.getElementById('custContactName').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('saveCustomerBtn').textContent = 'Save Customer';
+    }
+
+    function startBillForCustomer(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('billCustomerName').value = c.shopName;
+      document.getElementById('billCustomerAddress').value = c.address || '';
+      document.getElementById('billCustomerPhone').value = c.phone || '';
+      switchTab('invoice');
+    }
+
+    function renderCustomersList() {
+      const container = document.getElementById('customersListContainer');
+      const q = (document.getElementById('customerSearchInput')?.value || '').toLowerCase().trim();
+
+      const filtered = customers.filter(c =>
+        !q ||
+        (c.shopName || '').toLowerCase().includes(q) ||
+        (c.address || '').toLowerCase().includes(q) ||
+        (c.phone || '').toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="cust-empty-box" onclick="openAddCustomerForm()">
+            <div class="cust-empty-avatar">
+              <span>👤</span>
+              <span class="cust-empty-plus">+</span>
+            </div>
+            <div class="cust-empty-text">පාරිභෝගිකයින් කිසිවෙකු නිර්මාණය කර නැත</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const custBills = bills.filter(b => b.customerName.trim().toLowerCase() === c.shopName.trim().toLowerCase());
+        const totalBilled = custBills.reduce((a, b) => a + (Number(b.grandTotal) || 0), 0);
+
+        return `
+          <div class="cust-card" onclick="startBillForCustomer('${c.id}')">
+            <div class="cust-card-top">
+              <div>
+                <div class="cust-name">${esc(c.shopName)}</div>
+                ${c.address ? `<div class="cust-addr">📍 ${esc(c.address)}</div>` : ''}
+                ${c.phone ? `<div class="cust-phone">📞 ${esc(c.phone)}</div>` : ''}
+              </div>
+              <div class="cust-stats">
+                <div><strong>${fmtLkr(totalBilled)}</strong></div>
+                <div style="color:var(--muted); font-size:0.74rem;">Bills: ${custBills.length}</div>
+              </div>
+            </div>
+            <div class="inv-item-actions" onclick="event.stopPropagation();">
+              <button type="button" class="btn btn-primary btn-sm" onclick="startBillForCustomer('${c.id}')">බිල් දාන්න</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function isPaidAmountVisibleType(payType) {
+      const t = String(payType || 'cash').toLowerCase();
+      return t === 'credit' || t === 'cheque';
+    }
+
+    function formatPaymentTypeLabel(payType) {
+      const t = String(payType || 'cash').toLowerCase();
+      if (t === 'credit') return 'Credit';
+      if (t === 'cheque') return 'Cheque';
+      return 'Cash';
+    }
+
+    function onPaymentTypeChange() {
+      const payType = document.getElementById('billPaymentType')?.value || 'cash';
+      const wrap = document.getElementById('paidAmountFieldWrap');
+      if (wrap) {
+        wrap.style.display = isPaidAmountVisibleType(payType) ? 'block' : 'none';
+      }
+      renderBillCalculator();
+    }
+
+    function getEffectivePaidAmount(grandTotal) {
+      const payType = document.getElementById('billPaymentType')?.value || 'cash';
+      if (isPaidAmountVisibleType(payType)) {
+        return Math.max(0, parseFloat(document.getElementById('billPaidAmount')?.value) || 0);
+      }
+      return Math.max(0, Number(grandTotal) || 0);
+    }
+
+    function onBillItemSelect() {
+      const selVal = document.getElementById('billItemSelect').value;
+      const it = items.find(x => x.id === selVal);
+      const rateEl = document.getElementById('billItemRate');
+      if (it) {
+        rateEl.value = (Number(it.retailPrice) || 0).toFixed(2);
+      } else {
+        rateEl.value = '0.00';
+      }
+    }
+
+    function onReturnItemSelect() {
+      const it = items.find(x => x.id === document.getElementById('returnItemSelect').value);
+      if (it) document.getElementById('returnRate').value = (Number(it.retailPrice) || 0).toFixed(2);
+    }
+
+    function addSoldLine() {
+      const it = items.find(x => x.id === document.getElementById('billItemSelect').value);
+      const rate = parseFloat(document.getElementById('billItemRate').value);
+      const qty = parseFloat(document.getElementById('billItemQty').value);
+
+      if (!it) {
+        alert('කරුණාකර භාණ්ඩයක් තෝරන්න.');
+        return;
+      }
+      if (isNaN(rate) || rate < 0 || isNaN(qty) || qty <= 0) {
+        alert('කරුණාකර නිවැරදි ප්‍රමාණය ඇතුළත් කරන්න.');
+        return;
+      }
+
+      soldLines.push({
+        id: 'sl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        itemId: it.id,
+        name: it.name,
+        rate,
+        qty,
+        total: rate * qty
+      });
+
+      document.getElementById('billItemQty').value = 1;
+      renderBillCalculator();
+    }
+
+    function removeSoldLine(id) {
+      soldLines = soldLines.filter(x => x.id !== id);
+      renderBillCalculator();
+    }
+
+    function addReturnLine() {
+      const it = items.find(x => x.id === document.getElementById('returnItemSelect').value);
+      const status = document.getElementById('returnStatus').value;
+      const rate = parseFloat(document.getElementById('returnRate').value);
+      const qty = parseFloat(document.getElementById('returnQty').value);
+
+      if (!it) {
+        alert('කරුණාකර Return භාණ්ඩයක් තෝරන්න.');
+        return;
+      }
+      if (isNaN(rate) || rate < 0 || isNaN(qty) || qty <= 0) {
+        alert('කරුණාකර නිවැරදි Return මිල සහ ප්‍රමාණය ඇතුළත් කරන්න.');
+        return;
+      }
+
+      returnLines.push({
+        id: 'rl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        name: it.name,
+        status,
+        rate,
+        qty,
+        total: rate * qty
+      });
+
+      document.getElementById('returnQty').value = 1;
+      renderBillCalculator();
+    }
+
+    function removeReturnLine(id) {
+      returnLines = returnLines.filter(x => x.id !== id);
+      renderBillCalculator();
+    }
+
+    function computeBillAmounts(soldArr, retArr, discountRaw) {
+      const soldSum = (soldArr || []).reduce((a, b) => a + (Number(b.total) || 0), 0);
+      const retSum = (retArr || []).reduce((a, b) => a + (Number(b.total) || 0), 0);
+      const discount = Math.max(0, Number(discountRaw) || 0);
+      const subtotal = Math.max(0, soldSum - discount - retSum);
+      const grandTotal = subtotal;
+      return { soldSum, retSum, discount, subtotal, grandTotal };
+    }
+
+    function renderBillCalculator() {
+      const soldBody = document.getElementById('soldLinesBody');
+      if (soldBody) {
+        if (soldLines.length === 0) {
+          soldBody.innerHTML = '<tr><td colspan="5" class="empty-msg">භාණ්ඩ ඇතුළත් කර නැත.</td></tr>';
+        } else {
+          soldBody.innerHTML = soldLines.map((l, idx) => `
+            <tr>
+              <td>${idx + 1}.</td>
+              <td>${esc(l.name)}</td>
+              <td class="right">${Number(l.rate).toFixed(1)} x ${Number(l.qty).toFixed(1)}</td>
+              <td class="right">${Number(l.total).toFixed(2)}</td>
+              <td><button class="btn btn-danger btn-sm" onclick="removeSoldLine('${l.id}')">X</button></td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      const retBody = document.getElementById('returnLinesBody');
+      if (retBody) {
+        if (returnLines.length === 0) {
+          retBody.innerHTML = '<tr><td colspan="5" class="empty-msg">ආපසු ලබා දුන් අයිතම නොමැත.</td></tr>';
+        } else {
+          retBody.innerHTML = returnLines.map((l, idx) => `
+            <tr>
+              <td>${idx + 1}.</td>
+              <td>
+                <strong>${esc(l.name)}</strong><br>
+                <span style="font-size:0.75rem; color:var(--danger);">${esc(l.status)}</span>
+              </td>
+              <td class="right">${Number(l.rate).toFixed(1)} x ${Number(l.qty).toFixed(1)}</td>
+              <td class="right">${Number(l.total).toFixed(2)}</td>
+              <td><button class="btn btn-danger btn-sm" onclick="removeReturnLine('${l.id}')">X</button></td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      const rawDiscount = parseFloat(document.getElementById('billDiscount')?.value) || 0;
+      const calc = computeBillAmounts(soldLines, returnLines, rawDiscount);
+      const payType = document.getElementById('billPaymentType')?.value || 'cash';
+      const paid = getEffectivePaidAmount(calc.grandTotal);
+      const balance = isPaidAmountVisibleType(payType) ? (paid - calc.grandTotal) : 0;
+
+      const parts = getDateTimeParts(new Date());
+      const draftBill = {
+        billNo: getNextBillNoValue(),
+        datePretty: parts.datePretty,
+        timeStr: parts.timeStr,
+        paymentType: payType,
+        customerName: document.getElementById('billCustomerName')?.value.trim() || '',
+        customerPhone: document.getElementById('billCustomerPhone')?.value.trim() || '',
+        customerAddress: document.getElementById('billCustomerAddress')?.value.trim() || '',
+        soldLines,
+        returnLines,
+        itemsGrossTotal: calc.soldSum,
+        returnsTotal: calc.retSum,
+        discount: calc.discount,
+        subtotal: calc.subtotal,
+        grandTotal: calc.grandTotal,
+        paid,
+        balance
+      };
+      const prevEl = document.getElementById('liveReceiptPreview');
+      if (prevEl) prevEl.innerHTML = buildReceiptHtml(draftBill);
+    }
+
+    function buildReceiptHtml(b) {
+      const soldRows = b.soldLines.length
+        ? b.soldLines.map((l, i) => `
+            <tr>
+              <td>${i + 1}.</td>
+              <td>
+                <div>${esc(l.name)}</div>
+                <div style="font-size:0.78rem; color:#374151;">${Number(l.rate).toFixed(1)} x ${Number(l.qty).toFixed(1)}</div>
+              </td>
+              <td class="right" style="vertical-align:bottom;">${Number(l.total).toFixed(2)}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="3" style="text-align:center; color:#6b7280;">0.00</td></tr>`;
+
+      const retRows = (b.returnLines && b.returnLines.length)
+        ? b.returnLines.map((l, i) => `
+            <tr>
+              <td>${i + 1}.</td>
+              <td>
+                <div>${esc(l.name)}</div>
+                <div style="font-size:0.76rem; color:#b91c1c;">${esc(l.status || 'Return')}</div>
+                <div style="font-size:0.78rem; color:#374151;">${Number(l.rate).toFixed(1)} x ${Number(l.qty).toFixed(1)}</div>
+              </td>
+              <td class="right" style="vertical-align:bottom;">${Number(l.total).toFixed(2)}</td>
+            </tr>
+          `).join('')
+        : '';
+
+      const logoTag = shopProfile.logoDataUrl
+        ? `<img src="${shopProfile.logoDataUrl}" class="receipt-logo" alt="Logo" />`
+        : '';
+
+      const metaLines = [];
+      if (shopProfile.ownerName) metaLines.push(`<div>${esc(shopProfile.ownerName)}</div>`);
+      if (shopProfile.regNo) metaLines.push(`<div>Reg: ${esc(shopProfile.regNo)}</div>`);
+      if (shopProfile.phone) metaLines.push(`<div>දු.ක ${esc(shopProfile.phone)}</div>`);
+      if (shopProfile.smsPhone && shopProfile.smsPhone !== shopProfile.phone) metaLines.push(`<div>SMS: ${esc(shopProfile.smsPhone)}</div>`);
+      if (shopProfile.email) metaLines.push(`<div>${esc(shopProfile.email)}</div>`);
+      if (shopProfile.address) metaLines.push(`<div>${esc(shopProfile.address)}</div>`);
+
+      const custLines = [];
+      if (b.customerName) custLines.push(`<div><strong>${esc(b.customerName)}</strong></div>`);
+      if (b.customerAddress) custLines.push(`<div style="font-size:0.8rem;">${esc(b.customerAddress)}</div>`);
+      if (b.customerPhone) custLines.push(`<div style="font-size:0.8rem;">දු.ක: ${esc(b.customerPhone)}</div>`);
+
+      const payLabel = formatPaymentTypeLabel(b.paymentType || 'cash');
+      const discountVal = Number(b.discount) || 0;
+      const grossVal = b.itemsGrossTotal !== undefined
+        ? Number(b.itemsGrossTotal)
+        : (b.soldLines || []).reduce((a, l) => a + (Number(l.total) || 0), 0);
+      const retVal = b.returnsTotal !== undefined
+        ? Number(b.returnsTotal)
+        : (b.returnLines || []).reduce((a, l) => a + (Number(l.total) || 0), 0);
+
+      const itemsTotalRowHtml = (discountVal > 0 || retVal > 0)
+        ? `
+          <div style="display:flex; justify-content:space-between; margin:4px 0;">
+            <span>භාණ්ඩ එකතුව:</span>
+            <span>${fmtLkr(grossVal)}</span>
+          </div>
+        `
+        : '';
+
+      const discountRowHtml = discountVal > 0
+        ? `
+          <div style="display:flex; justify-content:space-between; margin:4px 0; font-weight:600;">
+            <span>වට්ටම (Discount):</span>
+            <span>-${fmtLkr(discountVal)}</span>
+          </div>
+        `
+        : '';
+
+      const returnsRowHtml = retVal > 0
+        ? `
+          <div style="display:flex; justify-content:space-between; margin:4px 0; font-weight:600; color:#b91c1c;">
+            <span>ආපසු ලබා දුන් අයිතම (Returns):</span>
+            <span>-${fmtLkr(retVal)}</span>
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="receipt-preview-card">
+          <div class="receipt-header">
+            ${logoTag}
+            <h2>${esc(shopProfile.shopName || 'Business Name')}</h2>
+            ${metaLines.length ? `<div class="receipt-shop-meta">${metaLines.join('')}</div>` : ''}
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px;">
+            <span><strong>${esc(payLabel)}</strong></span>
+            <span>${esc(b.datePretty)}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:8px;">
+            <strong>${esc(b.billNo)}</strong>
+            <span>${esc(b.timeStr)}</span>
+          </div>
+
+          ${custLines.length ? `<div style="font-size:0.88rem; margin-bottom:8px;">${custLines.join('')}</div>` : ''}
+
+          <table style="margin-top:0;">
+            <thead>
+              <tr>
+                <th>නො:</th>
+                <th>භාණ්ඩය</th>
+                <th class="right">මුදල</th>
+              </tr>
+            </thead>
+            <tbody>${soldRows}</tbody>
+          </table>
+
+          ${retRows ? `
+            <div style="margin-top:10px; font-weight:700; font-size:0.86rem; color:#b91c1c;">ආපසු ලබා දුන් අයිතම</div>
+            <table style="margin-top:4px;">
+              <tbody>${retRows}</tbody>
+            </table>
+          ` : ''}
+
+          <div class="dashed-divider"></div>
+          ${itemsTotalRowHtml}
+          ${discountRowHtml}
+          ${returnsRowHtml}
+          <div style="display:flex; justify-content:space-between; margin:4px 0;">
+            <span>උප එකතුව:</span>
+            <strong>${fmtLkr(b.subtotal)}</strong>
+          </div>
+          <div class="dashed-divider"></div>
+          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1rem; margin:6px 0;">
+            <span>මුළු එකතුව:</span>
+            <span>${fmtLkr(b.grandTotal)}</span>
+          </div>
+          <div class="dashed-divider"></div>
+
+          <div style="font-weight:700; margin-top:6px;">මුදල් ලදු පත (${esc(payLabel)})</div>
+          <div style="display:flex; justify-content:space-between; margin:3px 0;">
+            <span>ගෙවූ මුදල:</span>
+            <span>${fmtLkr(b.paid)}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin:3px 0;">
+            <span>ඉතිරිය:</span>
+            <span>${fmtLkr(b.balance)}</span>
+          </div>
+
+          <div style="text-align:center; font-size:0.78rem; margin-top:10px; color:#374151;">
+            ${esc(shopProfile.footerNote || 'Thank you for your business!')}
+          </div>
+        </div>
+      `;
+    }
+
+    function saveBill(shouldPrint) {
+      const customerName = document.getElementById('billCustomerName').value.trim();
+      const customerAddress = document.getElementById('billCustomerAddress').value.trim();
+      const customerPhone = document.getElementById('billCustomerPhone').value.trim();
+
+      if (!customerName || !customerAddress) {
+        alert('කරුණාකර කඩේ / පාරිභෝගිකයාගේ නම සහ ලිපිනය යන දෙකම අනිවාර්යයෙන් ඇතුළත් කරන්න.');
+        if (!customerName) {
+          document.getElementById('billCustomerName').focus();
+        } else {
+          document.getElementById('billCustomerAddress').focus();
+        }
+        return;
+      }
+
+      if (soldLines.length === 0 && returnLines.length === 0) {
+        alert('කරුණාකර භාණ්ඩයක් හෝ Return අයිතමයක් ඇතුළත් කරන්න.');
+        return;
+      }
+
+      autoUpsertCustomerFromBill(customerName, customerAddress, customerPhone);
+
+      applySoldLinesToInventory(soldLines, -1);
+
+      const parts = getDateTimeParts(new Date());
+      const billNo = getNextBillNoValue();
+      const rawDiscount = parseFloat(document.getElementById('billDiscount').value) || 0;
+      const calc = computeBillAmounts(soldLines, returnLines, rawDiscount);
+      const payType = document.getElementById('billPaymentType')?.value || 'cash';
+      const paid = getEffectivePaidAmount(calc.grandTotal);
+      const balance = isPaidAmountVisibleType(payType) ? (paid - calc.grandTotal) : 0;
+
+      const billObj = {
+        id: 'bill_' + Date.now(),
+        billNo,
+        dateIso: parts.dateIso,
+        datePretty: parts.datePretty,
+        timeStr: parts.timeStr,
+        fullDateTime: parts.fullStr,
+        paymentType: payType,
+        customerName,
+        customerAddress,
+        customerPhone,
+        soldLines: JSON.parse(JSON.stringify(soldLines)),
+        returnLines: JSON.parse(JSON.stringify(returnLines)),
+        itemsGrossTotal: calc.soldSum,
+        returnsTotal: calc.retSum,
+        discount: calc.discount,
+        subtotal: calc.subtotal,
+        grandTotal: calc.grandTotal,
+        paid,
+        balance
+      };
+
+      bills.unshift(billObj);
+      const nextC = (Number(localStorage.getItem(KEYS.invCounter) || '1')) + 1;
+      localStorage.setItem(KEYS.invCounter, String(nextC));
+      saveStorage();
+
+      renderSavedBills();
+      renderCustomersList();
+      renderInventoryList();
+      renderBudgetTab();
+      clearCurrentBill();
+
+      if (shouldPrint === true || shouldPrint === 'print') {
+        printSavedBill(billObj.id, shopProfile.printerSize || '58mm');
+      } else if (shouldPrint === 'other_print') {
+        const currentMode = shopProfile.printerSize || '58mm';
+        const fallbackMode = currentMode === 'normal' ? '58mm' : 'normal';
+        const choice = prompt(
+          'කුමන Printer එකෙන් Print කරන්නද?\n1 = 58mm Mini Thermal Printer\n2 = 80mm Thermal Printer\n3 = Normal Printer (A4 / Inkjet)',
+          fallbackMode === 'normal' ? '3' : '1'
+        );
+        const modeMap = { '1': '58mm', '2': '80mm', '3': 'normal' };
+        printSavedBill(billObj.id, modeMap[(choice || '').trim()] || fallbackMode);
+      } else if (shouldPrint === 'rawbt') {
+        sendToMiniPrinterApp(billObj.id);
+      } else {
+        switchTab('profile');
+        alert('බිල Profile පිටුවේ Save කරන ලදී.');
+      }
+    }
+
+    function clearCurrentBill() {
+      soldLines = [];
+      returnLines = [];
+      document.getElementById('billCustomerName').value = '';
+      document.getElementById('billCustomerAddress').value = '';
+      document.getElementById('billCustomerPhone').value = '';
+      document.getElementById('billItemSelect').value = '';
+      document.getElementById('billItemRate').value = '0.00';
+      document.getElementById('billItemQty').value = '1';
+      document.getElementById('billDiscount').value = '0';
+      if (document.getElementById('billPaymentType')) {
+        document.getElementById('billPaymentType').value = 'cash';
+      }
+      document.getElementById('billPaidAmount').value = '0';
+      onPaymentTypeChange();
+      renderBillCalculator();
+    }
+
+    function renderBillCardHtml(b) {
+      const discVal = Number(b.discount) || 0;
+      const retVal = b.returnsTotal !== undefined
+        ? Number(b.returnsTotal)
+        : (b.returnLines || []).reduce((a, c) => a + (Number(c.total) || 0), 0);
+      return `
+        <div class="card" style="background:#f9fafb; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div>
+              <strong>${esc(b.billNo)}</strong> — ${esc(b.customerName)} (${esc(formatPaymentTypeLabel(b.paymentType || 'cash'))})
+              ${b.customerAddress ? `<div style="font-size:0.78rem; color:var(--muted);">${esc(b.customerAddress)}</div>` : ''}
+              <div style="font-size:0.78rem; color:var(--muted);">${esc(b.fullDateTime)}</div>
+            </div>
+            <div style="text-align:right;">
+              <strong style="color:var(--primary);">${fmtLkr(b.grandTotal)}</strong>
+              ${discVal > 0 ? `<div style="font-size:0.75rem; color:var(--success);">Discount: -${fmtLkr(discVal)}</div>` : ''}
+              <div style="font-size:0.75rem; color:var(--danger);">Returns: -${fmtLkr(retVal)}</div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="printSavedBill('${b.id}')">🖨️ Print (${esc(shopProfile.printerSize || '58mm')})</button>
+            <button class="btn btn-light btn-sm" onclick="printWithOtherPrinter('${b.id}')">🖶 Other Printer</button>
+            <button class="btn btn-warning btn-sm" onclick="sendToMiniPrinterApp('${b.id}')">📲 RawBT / Share</button>
+            <button class="btn btn-light btn-sm" onclick="printBluetoothDirect('${b.id}')">🔵 BT Direct</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSavedBills() {
+      const todayIso = getTodayIso();
+      const todayBills = bills.filter(b => extractDateIso(b) === todayIso);
+
+      const headingEl = document.getElementById('todaySavedBillsHeading');
+      if (headingEl) {
+        headingEl.textContent = `අද දවසේ බිල්පත් (${todayIso})`;
+      }
+
+      const el = document.getElementById('savedBillsList');
+      if (!el) return;
+      const q = (document.getElementById('billSearch')?.value || '').toLowerCase().trim();
+      const list = todayBills.filter(b => !q || `${b.billNo} ${b.customerName} ${b.customerAddress || ''} ${b.fullDateTime}`.toLowerCase().includes(q));
+
+      if (list.length === 0) {
+        el.innerHTML = `<div class="empty-msg">අද දවසට (${esc(todayIso)}) තවම බිල්පත් දමා නැත. පරණ දවස් වල බිල් බැලීමට ඉහළ ඇති <strong>Saved Bills</strong> බොත්තම ඔබන්න.</div>`;
+        return;
+      }
+
+      el.innerHTML = list.map(b => renderBillCardHtml(b)).join('');
+    }
+
+    function openProfileSavedBillsModal() {
+      const todayIso = getTodayIso();
+      openActionModal('🧾 Saved Bills (සියලුම දින)', `
+        <div class="grid-2" style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:10px; padding:10px; margin-bottom:10px;">
+          <div>
+            <label>ආරම්භක දිනය (From)</label>
+            <input type="date" id="sbFilterFrom" onchange="renderAllSavedBillsModalList()" />
+          </div>
+          <div>
+            <label>අවසන් දිනය (To)</label>
+            <input type="date" id="sbFilterTo" onchange="renderAllSavedBillsModalList()" />
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <button type="button" class="date-chip active-chip" id="sbChipAll" onclick="setSavedBillsDateFilter('all')">සියලුම දින (${bills.length})</button>
+          <button type="button" class="date-chip" id="sbChipToday" onclick="setSavedBillsDateFilter('today')">අද (${todayIso})</button>
+          <button type="button" class="date-chip" id="sbChipYesterday" onclick="setSavedBillsDateFilter('yesterday')">ඊයේ</button>
+        </div>
+
+        <input
+          type="text"
+          id="sbModalSearch"
+          placeholder="බිල් අංකය, දිනය හෝ කඩේ නමින් සොයන්න..."
+          oninput="renderAllSavedBillsModalList()"
+          style="margin-bottom:10px;"
+        />
+
+        <div id="sbModalSummaryBar" style="font-size:0.82rem; font-weight:700; color:var(--primary); margin-bottom:8px;"></div>
+        <div id="sbModalListContainer" style="max-height:54vh; overflow-y:auto;"></div>
+      `);
+      renderAllSavedBillsModalList();
+    }
+
+    function setSavedBillsDateFilter(preset) {
+      const now = new Date();
+      const todayIso = getDateTimeParts(now).dateIso;
+      const fromEl = document.getElementById('sbFilterFrom');
+      const toEl = document.getElementById('sbFilterTo');
+
+      ['sbChipAll', 'sbChipToday', 'sbChipYesterday'].forEach(id => {
+        document.getElementById(id)?.classList.remove('active-chip');
+      });
+
+      if (preset === 'all') {
+        document.getElementById('sbChipAll')?.classList.add('active-chip');
+        if (fromEl) fromEl.value = '';
+        if (toEl) toEl.value = '';
+      } else if (preset === 'today') {
+        document.getElementById('sbChipToday')?.classList.add('active-chip');
+        if (fromEl) fromEl.value = todayIso;
+        if (toEl) toEl.value = todayIso;
+      } else if (preset === 'yesterday') {
+        document.getElementById('sbChipYesterday')?.classList.add('active-chip');
+        const y = new Date(now);
+        y.setDate(y.getDate() - 1);
+        const yIso = getDateTimeParts(y).dateIso;
+        if (fromEl) fromEl.value = yIso;
+        if (toEl) toEl.value = yIso;
+      }
+      renderAllSavedBillsModalList();
+    }
+
+    function renderAllSavedBillsModalList() {
+      const container = document.getElementById('sbModalListContainer');
+      const sumBar = document.getElementById('sbModalSummaryBar');
+      if (!container) return;
+
+      const q = (document.getElementById('sbModalSearch')?.value || '').toLowerCase().trim();
+      const rawFrom = document.getElementById('sbFilterFrom')?.value || '';
+      const rawTo = document.getElementById('sbFilterTo')?.value || '';
+
+      let startIso = rawFrom;
+      let endIso = rawTo;
+      if (startIso && endIso && startIso > endIso) {
+        const tmp = startIso;
+        startIso = endIso;
+        endIso = tmp;
+      }
+
+      const filtered = bills.filter(b => {
+        const dIso = extractDateIso(b);
+        if (startIso && dIso < startIso) return false;
+        if (endIso && dIso > endIso) return false;
+        if (q && !`${b.billNo} ${b.customerName} ${b.customerAddress || ''} ${b.fullDateTime} ${dIso}`.toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      });
+
+      const totalAmt = filtered.reduce((a, b) => a + (Number(b.grandTotal) || 0), 0);
+      if (sumBar) {
+        sumBar.textContent = `හමුවූ බිල්: ${filtered.length} • මුළු එකතුව: ${fmtLkr(totalAmt)}`;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-msg">තෝරාගත් දින / සෙවීමට අදාළ බිල්පත් හමු නොවීය.</div>';
+        return;
+      }
+
+      const groups = {};
+      filtered.forEach(b => {
+        const dIso = extractDateIso(b);
+        if (!groups[dIso]) groups[dIso] = [];
+        groups[dIso].push(b);
+      });
+
+      const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = sortedDates.map(dIso => {
+        const dayList = groups[dIso];
+        const daySum = dayList.reduce((a, b) => a + (Number(b.grandTotal) || 0), 0);
+        return `
+          <div style="margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#ede9fe; color:var(--primary-dark); padding:6px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:8px;">
+              <span>📅 ${esc(formatIsoDateLabel(dIso))} (${dayList.length})</span>
+              <span>${fmtLkr(daySum)}</span>
+            </div>
+            ${dayList.map(b => renderBillCardHtml(b)).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function printSavedBill(id, overrideMode) {
+      const b = bills.find(x => x.id === id);
+      if (!b) return;
+      const mode = overrideMode || shopProfile.printerSize || '58mm';
+      const printArea = document.getElementById('printArea');
+
+      document.body.classList.remove('print-mode-58mm', 'print-mode-80mm', 'print-mode-normal');
+      if (mode === 'normal') {
+        document.body.classList.add('print-mode-normal');
+      } else if (mode === '80mm') {
+        document.body.classList.add('print-mode-80mm');
+      } else {
+        document.body.classList.add('print-mode-58mm');
+      }
+
+      printArea.innerHTML = buildReceiptHtml(b);
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('print-mode-58mm', 'print-mode-80mm', 'print-mode-normal');
+      }, 1000);
+    }
+
+    function printWithOtherPrinter(id) {
+      const currentMode = shopProfile.printerSize || '58mm';
+      const suggested = currentMode === 'normal' ? '1' : '3';
+      const choice = prompt(
+        'කුමන Printer එකෙන් Print කරන්නද?\n1 = 58mm Mini Thermal Printer\n2 = 80mm Thermal Printer\n3 = Normal Printer (A4 / Inkjet)',
+        suggested
+      );
+      const modeMap = { '1': '58mm', '2': '80mm', '3': 'normal' };
+      const selected = modeMap[(choice || '').trim()];
+      if (!selected) return;
+      printSavedBill(id, selected);
+    }
+
+    function buildMiniReceiptPlainText(b) {
+      const width = shopProfile.printerSize === '80mm' ? 42 : 32;
+      const hr = '-'.repeat(width);
+      const center = (str) => {
+        const s = String(str || '').trim();
+        if (s.length >= width) return s;
+        const pad = Math.floor((width - s.length) / 2);
+        return ' '.repeat(pad) + s;
+      };
+      const lr = (left, right) => {
+        const l = String(left || '');
+        const r = String(right || '');
+        const space = Math.max(1, width - l.length - r.length);
+        return l + ' '.repeat(space) + r;
+      };
+
+      const out = [];
+      out.push(center(shopProfile.shopName || 'Business Name'));
+      if (shopProfile.ownerName) out.push(center(shopProfile.ownerName));
+      if (shopProfile.regNo) out.push(center('Reg: ' + shopProfile.regNo));
+      if (shopProfile.phone) out.push(center('Tel: ' + shopProfile.phone));
+      if (shopProfile.address) out.push(center(shopProfile.address));
+      out.push(hr);
+      out.push(lr(b.billNo, b.datePretty));
+      out.push(lr('Time:', b.timeStr));
+      out.push(lr('Type:', formatPaymentTypeLabel(b.paymentType || 'cash')));
+      if (b.customerName) out.push('Customer: ' + b.customerName);
+      if (b.customerAddress) out.push('Addr: ' + b.customerAddress);
+      if (b.customerPhone) out.push('Tel: ' + b.customerPhone);
+      out.push(hr);
+
+      (b.soldLines || []).forEach((l, i) => {
+        out.push(`${i + 1}. ${l.name}`);
+        out.push(lr(`   ${Number(l.rate).toFixed(2)} x ${Number(l.qty)}`, Number(l.total).toFixed(2)));
+      });
+
+      if (b.returnLines && b.returnLines.length) {
+        out.push(hr);
+        out.push('RETURNED ITEMS:');
+        b.returnLines.forEach((l, i) => {
+          out.push(`${i + 1}. ${l.name} (${l.status})`);
+          out.push(lr(`   ${Number(l.rate).toFixed(2)} x ${Number(l.qty)}`, '-' + Number(l.total).toFixed(2)));
+        });
+      }
+
+      out.push(hr);
+      const discVal = Number(b.discount) || 0;
+      const grossVal = b.itemsGrossTotal !== undefined
+        ? Number(b.itemsGrossTotal)
+        : (b.soldLines || []).reduce((a, l) => a + (Number(l.total) || 0), 0);
+      const retVal = b.returnsTotal !== undefined
+        ? Number(b.returnsTotal)
+        : (b.returnLines || []).reduce((a, l) => a + (Number(l.total) || 0), 0);
+      if (discVal > 0 || retVal > 0) {
+        out.push(lr('Items Total:', grossVal.toFixed(2) + ' LKR'));
+      }
+      if (discVal > 0) {
+        out.push(lr('Discount:', '-' + discVal.toFixed(2) + ' LKR'));
+      }
+      if (retVal > 0) {
+        out.push(lr('Returns:', '-' + retVal.toFixed(2) + ' LKR'));
+      }
+      out.push(lr('Subtotal:', Number(b.subtotal).toFixed(2) + ' LKR'));
+      out.push(lr('GRAND TOTAL:', Number(b.grandTotal).toFixed(2) + ' LKR'));
+      out.push(hr);
+      out.push(lr('Paid:', Number(b.paid).toFixed(2) + ' LKR'));
+      out.push(lr('Balance:', Number(b.balance).toFixed(2) + ' LKR'));
+      out.push(hr);
+      out.push(center(shopProfile.footerNote || 'Thank you for your business!'));
+      out.push('\n\n\n');
+      return out.join('\n');
+    }
+
+    function sendToMiniPrinterApp(id) {
+      const b = bills.find(x => x.id === id);
+      if (!b) return;
+      const receiptText = buildMiniReceiptPlainText(b);
+
+      const rawbtUrl = 'rawbt:base64,' + btoa(unescape(encodeURIComponent(receiptText)));
+      const isAndroid = /Android/i.test(navigator.userAgent);
+
+      if (isAndroid) {
+        window.location.href = rawbtUrl;
+        setTimeout(() => {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(receiptText).catch(() => {});
+          }
+        }, 600);
+      } else if (navigator.share) {
+        navigator.share({
+          title: b.billNo,
+          text: receiptText
+        }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(receiptText).then(() => {
+          alert('Mini Printer Receipt Text එක Copy වුණා. ඔබේ Bluetooth Print App එකට Paste කර Print කරන්න.');
+        });
+      }
+    }
+
+    async function printBluetoothDirect(id) {
+      const b = bills.find(x => x.id === id);
+      if (!b) return;
+      if (!navigator.bluetooth) {
+        alert('මෙම Browser එක Web Bluetooth සඳහා සහය නොදක්වයි. "RawBT / Share" හෝ "Mini Print" බොත්තම භාවිතා කරන්න.');
+        return;
+      }
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb']
+        });
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
+        const characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
+
+        const text = buildMiniReceiptPlainText(b);
+        const encoder = new TextEncoder();
+        const initCmd = new Uint8Array([0x1B, 0x40]);
+        const data = encoder.encode(text);
+        const fullPayload = new Uint8Array(initCmd.length + data.length);
+        fullPayload.set(initCmd);
+        fullPayload.set(data, initCmd.length);
+
+        const chunkSize = 100;
+        for (let i = 0; i < fullPayload.length; i += chunkSize) {
+          await characteristic.writeValue(fullPayload.slice(i, i + chunkSize));
+        }
+        alert('Mini Printer එකට බිල්පත යවන ලදී!');
+      } catch (err) {
+        console.error(err);
+        alert('Bluetooth Printer සම්බන්ධ වීම අසාර්ථකයි. කරුණාකර "RawBT / Share" හෝ "Mini Print" බොත්තම භාවිතා කරන්න.');
+      }
+    }
+
+    function addTransaction() {
+      const type = document.getElementById('txType').value;
+      const title = document.getElementById('txTitle').value.trim();
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      const targetDate = selectedShopDate || getTodayIso();
+      const nowParts = getDateTimeParts(new Date());
+
+      if (!title || isNaN(amount) || amount <= 0) {
+        alert('කරුණාකර විස්තරය සහ මුදල ඇතුළත් කරන්න.');
+        return;
+      }
+
+      transactions.unshift({
+        id: 'tx_' + Date.now(),
+        type,
+        title,
+        amount,
+        dateIso: targetDate,
+        createdAt: `${targetDate} | ${nowParts.timeStr}`
+      });
+      saveStorage();
+      document.getElementById('txTitle').value = '';
+      document.getElementById('txAmount').value = '';
+      renderBudgetTab();
+    }
+
+    function deleteTransaction(id) {
+      transactions = transactions.filter(x => x.id !== id);
+      saveStorage();
+      renderBudgetTab();
+    }
+
+    function renderBudgetTab() {
+      renderSavedBills();
+      const todayIso = getTodayIso();
+      selectedShopDate = todayIso;
+      const readableDate = formatIsoDateLabel(todayIso);
+
+      const dayTitle = document.getElementById('shopDayTitle');
+      if (dayTitle) dayTitle.textContent = `දෛනික සාරාංශය • ${readableDate}`;
+
+      const addTxTitle = document.getElementById('shopAddTxTitle');
+      if (addTxTitle) addTxTitle.textContent = `අද දවසට (${todayIso}) වියදමක් හෝ අමතර ආදායමක් සටහන් කරන්න`;
+
+      const histTitle = document.getElementById('shopDayHistoryTitle');
+      if (histTitle) histTitle.textContent = `අද දවසේ (${todayIso}) වියදම් සහ අමතර ආදායම් සටහන්`;
+
+      const dayBills = bills.filter(b => extractDateIso(b) === todayIso);
+      const dayTx = transactions.filter(t => extractDateIso(t) === todayIso);
+
+      const billsSum = dayBills.reduce((a, b) => {
+        const gt = Number(b.grandTotal) || 0;
+        const disc = Number(b.discount) || 0;
+        const ret = b.returnsTotal !== undefined
+          ? (Number(b.returnsTotal) || 0)
+          : (b.returnLines || []).reduce((acc, rl) => acc + (Number(rl.total) || 0), 0);
+        return a + gt + disc + ret;
+      }, 0);
+      const returnedSum = dayBills.reduce((a, b) => {
+        if (b.returnsTotal !== undefined) {
+          return a + (Number(b.returnsTotal) || 0);
+        }
+        const rLinesTotal = (b.returnLines || []).reduce((acc, rl) => acc + (Number(rl.total) || 0), 0);
+        return a + rLinesTotal;
+      }, 0);
+      const discountSum = dayBills.reduce((a, b) => a + (Number(b.discount) || 0), 0);
+      const extraInc = dayTx.filter(t => t.type === 'income').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const expSum = dayTx.filter(t => t.type === 'expense').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const net = billsSum + extraInc - expSum - discountSum - returnedSum;
+
+      document.getElementById('statBillsTotal').textContent = fmtLkr(billsSum);
+      document.getElementById('statExpenses').textContent = fmtLkr(expSum);
+      const retEl = document.getElementById('statReturnedTotal');
+      if (retEl) retEl.textContent = fmtLkr(returnedSum);
+      const discEl = document.getElementById('statDiscountTotal');
+      if (discEl) discEl.textContent = fmtLkr(discountSum);
+      const netEl = document.getElementById('statNetBalance');
+      netEl.textContent = fmtLkr(net);
+      netEl.style.color = net >= 0 ? 'var(--success)' : 'var(--danger)';
+
+      const dayBillCountEl = document.getElementById('statDayBillCount');
+      if (dayBillCountEl) dayBillCountEl.textContent = String(dayBills.length);
+
+      const itemAgg = {};
+      let totalSoldGross = 0;
+      dayBills.forEach(b => {
+        (b.soldLines || []).forEach(sl => {
+          const name = sl.name || 'Item';
+          const q = Number(sl.qty) || 0;
+          const tot = Number(sl.total) || 0;
+          totalSoldGross += tot;
+          if (!itemAgg[name]) {
+            itemAgg[name] = { name, qty: 0, total: 0 };
+          }
+          itemAgg[name].qty += q;
+          itemAgg[name].total += tot;
+        });
+      });
+
+      const soldList = Object.values(itemAgg).sort((a, b) => b.total - a.total);
+      const totalSoldQty = soldList.reduce((acc, it) => acc + (Number(it.qty) || 0), 0);
+      const soldBody = document.getElementById('shopTodaySoldItemsBody');
+      if (soldBody) {
+        if (soldList.length === 0) {
+          soldBody.innerHTML = '<tr><td colspan="3" class="empty-msg">අද දවසේ බිල් වල විකුණුණු අයිතම තවම නැත.</td></tr>';
+        } else {
+          soldBody.innerHTML = soldList.map((it, idx) => `
+            <tr>
+              <td>${idx + 1}. <strong>${esc(it.name)}</strong></td>
+              <td class="right">${formatCompactQty(it.qty)}</td>
+              <td class="right"><strong>${fmtLkr(it.total)}</strong></td>
+            </tr>
+          `).join('') + `
+            <tr style="background:#f5f3ff; font-weight:700;">
+              <td>Total විකුණූ ප්‍රමාණය</td>
+              <td class="right" style="color:var(--primary);">${formatCompactQty(totalSoldQty)}</td>
+              <td class="right" style="color:var(--primary);">${fmtLkr(totalSoldGross)}</td>
+            </tr>
+          `;
+        }
+      }
+
+      const itemSubEl = document.getElementById('shopItemSummarySub');
+      if (itemSubEl) {
+        itemSubEl.textContent = `අද බිල් ${dayBills.length} • භාණ්ඩ එකතුව ${fmtLkr(totalSoldGross)}`;
+      }
+
+      const listEl = document.getElementById('transactionsList');
+      if (dayTx.length === 0) {
+        listEl.innerHTML = `<div class="empty-msg">අද දවසට (${esc(todayIso)}) වියදම් හෝ අමතර ආදායම් සටහන් නොමැත.</div>`;
+        return;
+      }
+
+      // Delete (X) button removed from Shop transactions list; Edit/Delete available inside Profile -> Edit
+      listEl.innerHTML = dayTx.map(t => `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; padding:8px 0;">
+          <div>
+            <strong>${esc(t.title)}</strong>
+            <div style="font-size:0.74rem; color:var(--muted);">${esc(t.type === 'income' ? 'අමතර ආදායම (Income)' : 'වියදම (Expense)')} • ${esc(t.createdAt || t.dateIso)}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong style="color:${t.type === 'income' ? 'var(--success)' : 'var(--danger)'};">
+              ${t.type === 'income' ? '+' : '-'}${fmtLkr(t.amount)}
+            </strong>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openActionModal(title, bodyHtml) {
+      document.getElementById('editActionModalTitle').textContent = title;
+      document.getElementById('editActionModalBody').innerHTML = bodyHtml;
+      document.getElementById('editActionModal').classList.add('open');
+    }
+
+    function closeEditActionModal(event) {
+      if (event && event.target && event.target.id !== 'editActionModal') return;
+      editUnlockedForSession = false;
+      editingBillDraft = null;
+      document.getElementById('editActionModal').classList.remove('open');
+    }
+
+    function printCustomReportHtml(title, innerHtml) {
+      const printArea = document.getElementById('printArea');
+      const mode = shopProfile.printerSize || '58mm';
+      document.body.classList.remove('print-mode-58mm', 'print-mode-80mm', 'print-mode-normal');
+      if (mode === 'normal') document.body.classList.add('print-mode-normal');
+      else if (mode === '80mm') document.body.classList.add('print-mode-80mm');
+      else document.body.classList.add('print-mode-58mm');
+
+      const nowParts = getDateTimeParts(new Date());
+      printArea.innerHTML = `
+        <div class="receipt-preview-card">
+          <div class="receipt-header">
+            <h2>${esc(shopProfile.shopName || 'Business Name')}</h2>
+            <div class="receipt-shop-meta">${esc(title)}<br>${esc(nowParts.fullStr)}</div>
+          </div>
+          ${innerHtml}
+        </div>
+      `;
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('print-mode-58mm', 'print-mode-80mm', 'print-mode-normal');
+      }, 1000);
+    }
+
+    let modalDraftLogoDataUrl = '';
+
+    function handleModalLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        modalDraftLogoDataUrl = e.target.result;
+        const prev = document.getElementById('propProfLogoPreview');
+        if (prev) prev.src = modalDraftLogoDataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearModalLogo() {
+      modalDraftLogoDataUrl = '';
+      const inp = document.getElementById('propProfLogoInput');
+      if (inp) inp.value = '';
+      const prev = document.getElementById('propProfLogoPreview');
+      if (prev) {
+        prev.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="%23ede9fe"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%234c1d95" font-size="16" font-family="sans-serif">LOGO</text></svg>';
+      }
+    }
+
+    function openProfileEditPropertyModal() {
+      modalDraftLogoDataUrl = shopProfile.logoDataUrl || '';
+      const defaultLogoSvg = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="%23ede9fe"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%234c1d95" font-size="16" font-family="sans-serif">LOGO</text></svg>';
+
+      openActionModal('✏️ Edit Property — Profile & Logo', `
+        <div class="profile-logo-box" style="margin-bottom:12px;">
+          <img id="propProfLogoPreview" src="${esc(modalDraftLogoDataUrl || defaultLogoSvg)}" class="profile-logo-preview" alt="Logo Preview" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+            <label for="propProfLogoInput" class="btn btn-primary btn-sm" style="cursor:pointer; margin:0;">
+              Logo වෙනස් කරන්න
+            </label>
+            <input type="file" id="propProfLogoInput" accept="image/*" style="display:none;" onchange="handleModalLogoUpload(event)" />
+            <button type="button" class="btn btn-light btn-sm" onclick="clearModalLogo()">Logo ඉවත් කරන්න</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>සාප්පුවේ නම *</label>
+            <input type="text" id="propProfShopName" value="${esc(shopProfile.shopName || '')}" />
+          </div>
+          <div>
+            <label>අයිතිකරු / නම</label>
+            <input type="text" id="propProfOwner" value="${esc(shopProfile.ownerName || '')}" />
+          </div>
+          <div>
+            <label>දුරකථන අංකය</label>
+            <input type="text" id="propProfPhone" value="${esc(shopProfile.phone || '')}" />
+          </div>
+          <div>
+            <label>ලිපිනය</label>
+            <input type="text" id="propProfAddr" value="${esc(shopProfile.address || '')}" />
+          </div>
+          <div>
+            <label>Bill Prefix</label>
+            <input type="text" id="propProfPrefix" value="${esc(shopProfile.billPrefix || 'INV')}" />
+          </div>
+          <div>
+            <label>Footer Note</label>
+            <input type="text" id="propProfFooter" value="${esc(shopProfile.footerNote || 'Thank you for your business!')}" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-success" onclick="applyProfilePropertyModal()">Save Property & Logo</button>
+          <button type="button" class="btn btn-primary" onclick="closeEditActionModal(); switchTab('profile-edit');">Full Profile Edit</button>
+        </div>
+      `);
+    }
+
+    function applyProfilePropertyModal() {
+      const newShopName = document.getElementById('propProfShopName').value.trim();
+      if (!newShopName) {
+        alert('සාප්පුවේ නම හිස්ව තැබිය නොහැක.');
+        return;
+      }
+      shopProfile.logoDataUrl = modalDraftLogoDataUrl || '';
+      shopProfile.shopName = newShopName;
+      shopProfile.ownerName = document.getElementById('propProfOwner').value.trim();
+      shopProfile.phone = document.getElementById('propProfPhone').value.trim();
+      shopProfile.address = document.getElementById('propProfAddr').value.trim();
+      shopProfile.billPrefix = (document.getElementById('propProfPrefix').value.trim() || 'INV').toUpperCase();
+      shopProfile.footerNote = document.getElementById('propProfFooter').value.trim() || 'Thank you for your business!';
+
+      saveStorage();
+      applyProfileToUi();
+      closeEditActionModal();
+    }
+
+    function openProfilePrintOptionsModal() {
+      const currentPrinter = shopProfile.printerSize || '58mm';
+      openActionModal('🖨️ Print Settings — Profile', `
+        <p style="font-size:0.85rem; margin-top:0;">Print කරන Printer එක එතැනින්ම වෙනස් කරන්න:</p>
+        <div style="margin-bottom:12px;">
+          <label>Printer වර්ගය තෝරන්න</label>
+          <select id="modalProfPrinterSelect">
+            <option value="58mm" ${currentPrinter === '58mm' ? 'selected' : ''}>58mm Mini Thermal Printer</option>
+            <option value="80mm" ${currentPrinter === '80mm' ? 'selected' : ''}>80mm Thermal Printer</option>
+            <option value="normal" ${currentPrinter === 'normal' ? 'selected' : ''}>Normal Printer (A4 / Inkjet / Laser)</option>
+          </select>
+        </div>
+        <div class="btn-row" style="flex-direction:column;">
+          <button type="button" class="btn btn-success" onclick="savePrinterFromProfileModal(false)">Printer වෙනස Save කරන්න</button>
+          <button type="button" class="btn btn-primary" onclick="savePrinterFromProfileModal(true)">Save කරලා Profile Summary Print කරන්න</button>
+        </div>
+      `);
+    }
+
+    function savePrinterFromProfileModal(andPrintSummary) {
+      const selected = document.getElementById('modalProfPrinterSelect')?.value || '58mm';
+      shopProfile.printerSize = selected;
+      saveStorage();
+      applyProfileToUi();
+      closeEditActionModal();
+
+      if (andPrintSummary) {
+        const totalSales = bills.reduce((a, b) => a + (Number(b.grandTotal) || 0), 0);
+        printCustomReportHtml('Profile & Saved Bills Summary', `
+          <div><strong>සාප්පුව:</strong> ${esc(shopProfile.shopName || '-')}</div>
+          <div><strong>අයිතිකරු:</strong> ${esc(shopProfile.ownerName || '-')}</div>
+          <div><strong>දු.ක:</strong> ${esc(shopProfile.phone || '-')}</div>
+          <div><strong>Printer:</strong> ${esc(shopProfile.printerSize)}</div>
+          <div><strong>Saved Bills:</strong> ${bills.length}</div>
+          <div><strong>Total Bills Amount:</strong> ${fmtLkr(totalSales)}</div>
+        `);
+      }
+    }
+
+    function requestEditAccess() {
+      editUnlockedForSession = false;
+
+      openActionModal('🔒 Edit Password / PIN', `
+        <p style="font-size:0.84rem; margin-top:0; color:#374151;">
+          Edit කොටසට ඇතුළු වීමට Password / PIN එක ඇතුළත් කරන්න:
+        </p>
+        <div style="margin-bottom:12px;">
+          <label>Password / PIN</label>
+          <input
+            type="password"
+            id="editLockPasswordInput"
+            placeholder="Password ඇතුළත් කරන්න"
+            onkeydown="if(event.key==='Enter'){ verifyEditAccess(); }"
+          />
+          <div id="editLockErrorMsg" style="color:var(--danger); font-size:0.78rem; margin-top:5px; display:none;">
+            Password වැරදියි! නැවත උත්සාහ කරන්න.
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="verifyEditAccess()">Unlock Edit</button>
+          <button type="button" class="btn btn-light" onclick="closeEditActionModal()">Cancel</button>
+        </div>
+      `);
+
+      setTimeout(() => {
+        document.getElementById('editLockPasswordInput')?.focus();
+      }, 60);
+    }
+
+    function verifyEditAccess() {
+      const entered = (document.getElementById('editLockPasswordInput')?.value || '').trim();
+      const expected = String(shopProfile.editPin || '1234').trim();
+      if (entered === expected) {
+        editUnlockedForSession = true;
+        openProfileEditHomeModal();
+      } else {
+        const errEl = document.getElementById('editLockErrorMsg');
+        if (errEl) errEl.style.display = 'block';
+      }
+    }
+
+    function openChangeEditPasswordModal() {
+      if (!editUnlockedForSession) {
+        requestEditAccess();
+        return;
+      }
+      openActionModal('🔑 Edit Password වෙනස් කිරීම', `
+        <div style="margin-bottom:10px;">
+          <button type="button" class="btn btn-light btn-sm" onclick="openProfileEditHomeModal()">← Edit Menu වෙත</button>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>නව Password / PIN එක *</label>
+          <input
+            type="text"
+            id="newEditPinInput"
+            value="${esc(shopProfile.editPin || '1234')}"
+            placeholder="නව Password ඇතුළත් කරන්න"
+          />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-success" onclick="saveNewEditPassword()">Password Save කරන්න</button>
+          <button type="button" class="btn btn-light" onclick="openProfileEditHomeModal()">Cancel</button>
+        </div>
+      `);
+    }
+
+    function saveNewEditPassword() {
+      if (!editUnlockedForSession) {
+        requestEditAccess();
+        return;
+      }
+      const val = (document.getElementById('newEditPinInput')?.value || '').trim();
+      if (!val) {
+        alert('Password හිස්ව තැබිය නොහැක.');
+        return;
+      }
+      shopProfile.editPin = val;
+      saveStorage();
+      alert('Edit Password එක සාර්ථකව වෙනස් කරන ලදී.');
+      openProfileEditHomeModal();
+    }
+
+    function openProfileEditHomeModal() {
+      if (!editUnlockedForSession) {
+        requestEditAccess();
+        return;
+      }
+      openActionModal('🛠️ Edit', `
+        <div class="edit-nav-row" onclick="openEditSectionPage('bills')">
+          <div>
+            <strong>1. Saved Bills (${bills.length})</strong>
+            <div style="font-size:0.76rem; color:var(--muted);">ඇතුළට ගොස් Edit / Delete කරන්න (Stock Auto Adjust)</div>
+          </div>
+          <strong style="color:var(--primary);">›</strong>
+        </div>
+
+        <div class="edit-nav-row" onclick="openEditSectionPage('customers')">
+          <div>
+            <strong>2. Customers (${customers.length})</strong>
+            <div style="font-size:0.76rem; color:var(--muted);">ඇතුළට ගොස් Edit / Delete කරන්න</div>
+          </div>
+          <strong style="color:var(--primary);">›</strong>
+        </div>
+
+        <div class="edit-nav-row" onclick="openEditSectionPage('stock')">
+          <div>
+            <strong>3. Stock / Inventory (${items.length})</strong>
+            <div style="font-size:0.76rem; color:var(--muted);">ඇතුළට ගොස් Edit / Delete කරන්න</div>
+          </div>
+          <strong style="color:var(--primary);">›</strong>
+        </div>
+
+        <div class="edit-nav-row" onclick="openEditSectionPage('transactions')">
+          <div>
+            <strong>4. Expenses / Income (${transactions.length})</strong>
+            <div style="font-size:0.76rem; color:var(--muted);">වියදම් සහ අමතර ආදායම් Edit / Delete කරන්න</div>
+          </div>
+          <strong style="color:var(--primary);">›</strong>
+        </div>
+
+        <div class="edit-nav-row" onclick="openChangeEditPasswordModal()">
+          <div>
+            <strong>5. Change Edit Password</strong>
+            <div style="font-size:0.76rem; color:var(--muted);">Edit ඇතුළට යන Password එක වෙනස් කරන්න</div>
+          </div>
+          <strong style="color:var(--primary);">›</strong>
+        </div>
+      `);
+    }
+
+    function openEditSectionPage(section) {
+      if (!editUnlockedForSession) {
+        requestEditAccess();
+        return;
+      }
+      if (section === 'bills') {
+        const listHtml = bills.length
+          ? bills.map((b, idx) => `
+              <div class="edit-record-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                  <div>
+                    <strong>${idx + 1}. ${esc(b.billNo)}</strong> — ${esc(b.customerName)}
+                    <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
+                      ${b.customerAddress ? esc(b.customerAddress) + ' • ' : ''}${fmtLkr(b.grandTotal)} • Items: ${(b.soldLines || []).length}
+                    </div>
+                  </div>
+                </div>
+                <div class="btn-row" style="margin-top:10px;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="editSavedBillFromDeleteModal('${b.id}')">Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteSingleBillFromDeleteModal('${b.id}')">Delete</button>
+                </div>
+              </div>
+            `).join('')
+          : '<div class="empty-msg">Saved Bills නැත.</div>';
+
+        openActionModal('1. Saved Bills (' + bills.length + ')', `
+          <div style="margin-bottom:10px;">
+            <button type="button" class="btn btn-light btn-sm" onclick="openProfileEditHomeModal()">← Edit Menu වෙත</button>
+          </div>
+          <div style="max-height:62vh; overflow-y:auto;">${listHtml}</div>
+        `);
+        return;
+      }
+
+      if (section === 'customers') {
+        const listHtml = customers.length
+          ? customers.map((c, idx) => `
+              <div class="edit-record-card">
+                <div>
+                  <strong>${idx + 1}. ${esc(c.shopName)}</strong>
+                  <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
+                    ${c.address ? '📍 ' + esc(c.address) : ''}${c.phone ? ' • 📞 ' + esc(c.phone) : ''}
+                  </div>
+                </div>
+                <div class="btn-row" style="margin-top:10px;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="editCustomerFromDeleteModal('${c.id}')">Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteSingleCustomerFromDeleteModal('${c.id}')">Delete</button>
+                </div>
+              </div>
+            `).join('')
+          : '<div class="empty-msg">Customers නැත.</div>';
+
+        openActionModal('2. Customers (' + customers.length + ')', `
+          <div style="margin-bottom:10px;">
+            <button type="button" class="btn btn-light btn-sm" onclick="openProfileEditHomeModal()">← Edit Menu වෙත</button>
+          </div>
+          <div style="max-height:62vh; overflow-y:auto;">${listHtml}</div>
+        `);
+        return;
+      }
+
+      if (section === 'stock') {
+        const listHtml = items.length
+          ? items.map((it, idx) => `
+              <div class="edit-record-card">
+                <div>
+                  <strong>${idx + 1}. ${esc(it.name)}</strong>
+                  <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
+                    Stock: ${formatCompactQty(it.qty)} • Sold: ${formatCompactQty(it.soldCount || 0)} • ${fmtLkr(it.retailPrice)}
+                  </div>
+                </div>
+                <div class="btn-row" style="margin-top:10px;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="editStockItemFromDeleteModal('${it.id}')">Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteSingleStockItemFromDeleteModal('${it.id}')">Delete</button>
+                </div>
+              </div>
+            `).join('')
+          : '<div class="empty-msg">Stock / Inventory භාණ්ඩ නැත.</div>';
+
+        openActionModal('3. Stock / Inventory (' + items.length + ')', `
+          <div style="margin-bottom:10px;">
+            <button type="button" class="btn btn-light btn-sm" onclick="openProfileEditHomeModal()">← Edit Menu වෙත</button>
+          </div>
+          <div style="max-height:62vh; overflow-y:auto;">${listHtml}</div>
+        `);
+        return;
+      }
+
+      if (section === 'transactions') {
+        const listHtml = transactions.length
+          ? transactions.map((t, idx) => {
+              const isInc = t.type === 'income';
+              return `
+                <div class="edit-record-card">
+                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                    <div>
+                      <strong>${idx + 1}. ${esc(t.title)}</strong>
+                      <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
+                        ${isInc ? 'අමතර ආදායම (Income)' : 'වියදම (Expense)'} • ${esc(t.createdAt || extractDateIso(t))}
+                      </div>
+                    </div>
+                    <strong style="color:${isInc ? 'var(--success)' : 'var(--danger)'};">
+                      ${isInc ? '+' : '-'}${fmtLkr(t.amount)}
+                    </strong>
+                  </div>
+                  <div class="btn-row" style="margin-top:10px;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="editTransactionFromModal('${t.id}')">Edit</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteTransactionFromModal('${t.id}')">Delete</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="empty-msg">වියදම් / අමතර ආදායම් සටහන් නැත.</div>';
+
+        openActionModal('4. Expenses / Income (' + transactions.length + ')', `
+          <div style="margin-bottom:10px;">
+            <button type="button" class="btn btn-light btn-sm" onclick="openProfileEditHomeModal()">← Edit Menu වෙත</button>
+          </div>
+          <div style="max-height:62vh; overflow-y:auto;">${listHtml}</div>
+        `);
+      }
+    }
+
+    function editTransactionFromModal(id) {
+      if (!editUnlockedForSession) {
+        requestEditAccess();
+        return;
+      }
+      const t = transactions.find(x => x.id === id);
+      if (!t) return;
+      const dateVal = extractDateIso(t);
+
+      openActionModal('✏️ Edit Transaction', `
+        <div class="grid-2">
+          <div>
+            <label>වර්ගය (Type)</label>
+            <select id="editTxModalType">
+              <option value="expense" ${t.type === 'expense' ? 'selected' : ''}>වියදම (Expense)</option>
+              <option value="income" ${t.type === 'income' ? 'selected' : ''}>අමතර ආදායම (Income)</option>
+            </select>
+          </div>
+          <div>
+            <label>දිනය (Date)</label>
+            <input type="date" id="editTxModalDate" value="${esc(dateVal)}" />
+          </div>
+          <div>
+            <label>විස්තරය *</label>
+            <input type="text" id="editTxModalTitle" value="${esc(t.title || '')}" />
+          </div>
+          <div>
+            <label>මුදල (LKR) *</label>
+            <input type="number" id="editTxModalAmount" min="0" step="0.01" value="${Number(t.amount) || 0}" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-success" onclick="saveEditedTransactionFromModal('${t.id}')">Save වෙනස්කම්</button>
+          <button type="button" class="btn btn-light" onclick="openEditSectionPage('transactions')">← ආපසු</button>
+        </div>
+      `);
+    }
+
+    function saveEditedTransactionFromModal(id) {
+      if (!editUnlockedForSession) {
+        requestEditAccess();
+        return;
+      }
+      const t = transactions.find(x => x.id === id);
+      if (!t) return;
+
+      const newTitle = (document.getElementById('editTxModalTitle')?.value || '').trim();
+      const newAmount = parseFloat(document.getElementById('editTxModalAmount')?.value);
+      const newType = document.getElementById('editTxModalType')?.value || 'expense';
+      const newDateIso = (document.getElementById('editTxModalDate')?.value || '').trim() || extractDateIso(t);
+
+      if (!newTitle || isNaN(newAmount) || newAmount <= 0) {
+        alert('කරුණාකර නිවැරදි විස්තරය සහ මුදල ඇතුළත් කරන්න.');
+        return;
+      }
+
+      const timePart = (String(t.createdAt || '').split('|')[1] || '').trim() || getDateTimeParts(new Date()).timeStr;
+      t.type = newType;
+      t.title = newTitle;
+      t.amount = newAmount;
+      t.dateIso = newDateIso;
+      t.createdAt = `${newDateIso} | ${timePart}`;
+
+      saveStorage();
+      renderBudgetTab();
+      openEditSectionPage('transactions');
+    }
+
+    function deleteTransactionFromModal(id) {
+      if (!editUnlockedForSession) {
+        requestEditAccess();
+        return;
+      }
+      if (!confirm('මෙම සටහන Delete කරන්නද?')) return;
+      transactions = transactions.filter(x => x.id !== id);
+      saveStorage();
+      renderBudgetTab();
+      openEditSectionPage('transactions');
+    }
+
+    /* ================= FULL BILL EDIT WITH ITEMS & STOCK RECALCULATION ================= */
+    function editSavedBillFromDeleteModal(id) {
+      if (!editUnlockedForSession) {
+        requestEditAccess();
+        return;
+      }
+      const b = bills.find(x => x.id === id);
+      if (!b) return;
+
+      const existingSold = Array.isArray(b.soldLines) ? b.soldLines : [];
+      const existingRet = Array.isArray(b.returnLines) ? b.returnLines : [];
+      const existingDisc = Number(b.discount) || 0;
+      const calcInit = computeBillAmounts(existingSold, existingRet, existingDisc);
+      const payType = b.paymentType || 'cash';
+      const paidVal = b.paid !== undefined ? Number(b.paid) : calcInit.grandTotal;
+
+      editingBillDraft = {
+        billId: b.id,
+        customerName: b.customerName || '',
+        customerAddress: b.customerAddress || '',
+        customerPhone: b.customerPhone || '',
+        paymentType: payType,
+        discount: existingDisc,
+        paid: paidVal,
+        soldLines: existingSold.map(l => ({
+          id: l.id || ('esl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+          itemId: l.itemId || '',
+          name: l.name || 'Item',
+          rate: Number(l.rate) || 0,
+          qty: Number(l.qty) || 0,
+          total: (Number(l.rate) || 0) * (Number(l.qty) || 0)
+        }))
+      };
+
+      const itemOptionsHtml = items.map(it =>
+        `<option value="${esc(it.id)}">${esc(it.name)} (${Number(it.retailPrice || 0).toFixed(2)} LKR • Stock: ${formatCompactQty(it.qty)})</option>`
+      ).join('');
+
+      openActionModal('✏️ Edit Saved Bill — ' + esc(b.billNo), `
+        <div style="margin-bottom:10px;">
+          <button type="button" class="btn btn-light btn-sm" onclick="editingBillDraft = null; openEditSectionPage('bills')">← Saved Bills වෙත</button>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label>කඩේ / පාරිභෝගිකයාගේ නම</label>
+            <input type="text" id="delEditBillCust" value="${esc(editingBillDraft.customerName)}" oninput="syncEditDraftMeta()" />
+          </div>
+          <div>
+            <label>ලිපිනය</label>
+            <input type="text" id="delEditBillAddr" value="${esc(editingBillDraft.customerAddress)}" oninput="syncEditDraftMeta()" />
+          </div>
+          <div>
+            <label>දුරකථන අංකය</label>
+            <input type="text" id="delEditBillPhone" value="${esc(editingBillDraft.customerPhone)}" oninput="syncEditDraftMeta()" />
+          </div>
+        </div>
+
+        <div class="card" style="background:#f9fafb; margin-top:12px; margin-bottom:10px; padding:10px;">
+          <div style="font-weight:700; font-size:0.86rem; color:var(--primary); margin-bottom:8px;">
+            බිලේ භාණ්ඩ (Items & Quantities) — Save කළ විට Stock & Sold Count ස්වයංක්‍රීයව Adjust වේ
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label style="font-size:0.76rem;">අලුත් භාණ්ඩයක් එකතු කරන්න</label>
+              <select id="editBillAddItemSelect" onchange="onEditBillAddItemSelect()">
+                <option value="">-- භාණ්ඩයක් තෝරන්න --</option>
+                ${itemOptionsHtml}
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.76rem;">මිල (Rate LKR)</label>
+              <input type="number" id="editBillAddRate" min="0" step="0.01" value="0.00" />
+            </div>
+            <div>
+              <label style="font-size:0.76rem;">ප්‍රමාණය (Qty)</label>
+              <input type="number" id="editBillAddQty" min="0.1" step="0.1" value="1" />
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="addItemToEditingBill()">+ භාණ්ඩය එක් කරන්න</button>
+          </div>
+
+          <div style="overflow-x:auto; margin-top:10px;">
+            <table style="margin-top:0;">
+              <thead>
+                <tr>
+                  <th>භාණ්ඩය</th>
+                  <th style="width:95px;">Rate</th>
+                  <th style="width:85px;">Qty</th>
+                  <th class="right">මුදල</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="editBillSoldLinesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div>
+            <label>Discount (LKR)</label>
+            <input type="number" id="delEditBillDiscount" min="0" step="0.01" value="${existingDisc}" oninput="recalcEditBillModalSummary()" />
+          </div>
+          <div>
+            <label>Payment Type</label>
+            <select id="delEditBillPayType" onchange="onEditBillPayTypeChange()">
+              <option value="cash" ${payType === 'cash' ? 'selected' : ''}>Cash</option>
+              <option value="credit" ${payType === 'credit' ? 'selected' : ''}>Credit</option>
+              <option value="cheque" ${payType === 'cheque' ? 'selected' : ''}>Cheque</option>
+            </select>
+          </div>
+          <div id="delEditPaidWrap" style="display:${isPaidAmountVisibleType(payType) ? 'block' : 'none'};">
+            <label>ගෙවූ මුදල (Paid LKR)</label>
+            <input type="number" id="delEditBillPaid" min="0" step="0.01" value="${paidVal}" oninput="recalcEditBillModalSummary()" />
+          </div>
+        </div>
+
+        <div id="delEditBillTotalsBox" style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:10px; padding:10px; margin-top:10px; font-size:0.84rem;"></div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-success" onclick="saveEditedBillFromDeleteModal('${b.id}')">Save වෙනස්කම් & Adjust Stock</button>
+          <button type="button" class="btn btn-light" onclick="editingBillDraft = null; openEditSectionPage('bills')">Cancel</button>
+        </div>
+      `);
+
+      renderEditingBillLinesTable();
+      recalcEditBillModalSummary();
+    }
+
+    function syncEditDraftMeta() {
+      if (!editingBillDraft) return;
+      editingBillDraft.customerName = document.getElementById('delEditBillCust')?.value ?? editingBillDraft.customerName;
+      editingBillDraft.customerAddress = document.getElementById('delEditBillAddr')?.value ?? editingBillDraft.customerAddress;
+      editingBillDraft.customerPhone = document.getElementById('delEditBillPhone')?.value ?? editingBillDraft.customerPhone;
+    }
+
+    function onEditBillAddItemSelect() {
+      const selId = document.getElementById('editBillAddItemSelect')?.value || '';
+      const found = items.find(i => i.id === selId);
+      const rateEl = document.getElementById('editBillAddRate');
+      if (rateEl) {
+        rateEl.value = found ? (Number(found.retailPrice) || 0).toFixed(2) : '0.00';
+      }
+    }
+
+    function addItemToEditingBill() {
+      if (!editingBillDraft) return;
+      const selId = document.getElementById('editBillAddItemSelect')?.value || '';
+      const found = items.find(i => i.id === selId);
+      const rate = parseFloat(document.getElementById('editBillAddRate')?.value);
+      const qty = parseFloat(document.getElementById('editBillAddQty')?.value);
+
+      if (!found) {
+        alert('කරුණාකර භාණ්ඩයක් තෝරන්න.');
+        return;
+      }
+      if (isNaN(rate) || rate < 0 || isNaN(qty) || qty <= 0) {
+        alert('කරුණාකර නිවැරදි මිල සහ ප්‍රමාණය ඇතුළත් කරන්න.');
+        return;
+      }
+
+      editingBillDraft.soldLines.push({
+        id: 'esl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        itemId: found.id,
+        name: found.name,
+        rate,
+        qty,
+        total: rate * qty
+      });
+
+      if (document.getElementById('editBillAddQty')) {
+        document.getElementById('editBillAddQty').value = '1';
+      }
+      renderEditingBillLinesTable();
+      recalcEditBillModalSummary();
+    }
+
+    function updateEditingBillLine(lineId, field, rawVal) {
+      if (!editingBillDraft) return;
+      const target = editingBillDraft.soldLines.find(l => l.id === lineId);
+      if (!target) return;
+
+      if (field === 'qty') {
+        const q = Math.max(0, parseFloat(rawVal) || 0);
+        target.qty = q;
+      } else if (field === 'rate') {
+        const r = Math.max(0, parseFloat(rawVal) || 0);
+        target.rate = r;
+      }
+      target.total = (Number(target.rate) || 0) * (Number(target.qty) || 0);
+      renderEditingBillLinesTable();
+      recalcEditBillModalSummary();
+    }
+
+    function removeEditingBillLine(lineId) {
+      if (!editingBillDraft) return;
+      editingBillDraft.soldLines = editingBillDraft.soldLines.filter(l => l.id !== lineId);
+      renderEditingBillLinesTable();
+      recalcEditBillModalSummary();
+    }
+
+    function renderEditingBillLinesTable() {
+      const tbody = document.getElementById('editBillSoldLinesBody');
+      if (!tbody || !editingBillDraft) return;
+
+      if (editingBillDraft.soldLines.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">භාණ්ඩ කිසිවක් නැත.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = editingBillDraft.soldLines.map(l => {
+        const lineTot = (Number(l.rate) || 0) * (Number(l.qty) || 0);
+        return `
+          <tr>
+            <td><strong>${esc(l.name)}</strong></td>
+            <td>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value="${Number(l.rate) || 0}"
+                style="padding:5px 6px; font-size:0.82rem;"
+                onchange="updateEditingBillLine('${l.id}', 'rate', this.value)"
+              />
+            </td>
+            <td>
+              <input
+                type="number"
+                min="0"
+                step="0.1"
+                value="${Number(l.qty) || 0}"
+                style="padding:5px 6px; font-size:0.82rem;"
+                onchange="updateEditingBillLine('${l.id}', 'qty', this.value)"
+              />
+            </td>
+            <td class="right"><strong>${lineTot.toFixed(2)}</strong></td>
+            <td>
+              <button type="button" class="btn btn-danger btn-sm" onclick="removeEditingBillLine('${l.id}')">X</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function onEditBillPayTypeChange() {
+      const payType = document.getElementById('delEditBillPayType')?.value || 'cash';
+      const wrap = document.getElementById('delEditPaidWrap');
+      if (wrap) {
+        wrap.style.display = isPaidAmountVisibleType(payType) ? 'block' : 'none';
+      }
+      recalcEditBillModalSummary();
+    }
+
+    function recalcEditBillModalSummary() {
+      if (!editingBillDraft) return;
+      const origBill = bills.find(x => x.id === editingBillDraft.billId);
+      const retLines = origBill?.returnLines || [];
+      const disc = Math.max(0, parseFloat(document.getElementById('delEditBillDiscount')?.value) || 0);
+      const calc = computeBillAmounts(editingBillDraft.soldLines, retLines, disc);
+      const payType = document.getElementById('delEditBillPayType')?.value || 'cash';
+      const paid = isPaidAmountVisibleType(payType)
+        ? Math.max(0, parseFloat(document.getElementById('delEditBillPaid')?.value) || 0)
+        : calc.grandTotal;
+      const balance = isPaidAmountVisibleType(payType) ? (paid - calc.grandTotal) : 0;
+
+      const box = document.getElementById('delEditBillTotalsBox');
+      if (box) {
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between;"><span>භාණ්ඩ එකතුව:</span><strong>${fmtLkr(calc.soldSum)}</strong></div>
+          ${calc.retSum > 0 ? `<div style="display:flex; justify-content:space-between; color:var(--danger);"><span>Returns:</span><strong>-${fmtLkr(calc.retSum)}</strong></div>` : ''}
+          ${disc > 0 ? `<div style="display:flex; justify-content:space-between; color:var(--warning);"><span>Discount:</span><strong>-${fmtLkr(disc)}</strong></div>` : ''}
+          <div style="display:flex; justify-content:space-between; margin-top:4px; border-top:1px dashed #c4b5fd; padding-top:4px;">
+            <span>නව මුළු එකතුව (Grand Total):</span>
+            <strong style="color:var(--primary);">${fmtLkr(calc.grandTotal)}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;"><span>Paid:</span><strong>${fmtLkr(paid)}</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span>Balance:</span><strong>${fmtLkr(balance)}</strong></div>
+        `;
+      }
+    }
+
+    function saveEditedBillFromDeleteModal(id) {
+      const b = bills.find(x => x.id === id);
+      if (!b || !editingBillDraft) return;
+
+      const newCustName = (document.getElementById('delEditBillCust')?.value || '').trim();
+      const newCustAddr = (document.getElementById('delEditBillAddr')?.value || '').trim();
+      const newCustPhone = (document.getElementById('delEditBillPhone')?.value || '').trim();
+
+      if (!newCustName) {
+        alert('කඩේ / පාරිභෝගිකයාගේ නම හිස්ව තැබිය නොහැක.');
+        return;
+      }
+
+      const updatedSoldLines = editingBillDraft.soldLines
+        .map(l => {
+          const r = Math.max(0, Number(l.rate) || 0);
+          const q = Math.max(0, Number(l.qty) || 0);
+          return {
+            id: l.id,
+            itemId: l.itemId || '',
+            name: l.name,
+            rate: r,
+            qty: q,
+            total: r * q
+          };
+        })
+        .filter(l => l.qty > 0);
+
+      applySoldLinesToInventory(b.soldLines || [], +1);
+      applySoldLinesToInventory(updatedSoldLines, -1);
+
+      const disc = Math.max(0, parseFloat(document.getElementById('delEditBillDiscount')?.value) || 0);
+      const retLines = b.returnLines || [];
+      const calc = computeBillAmounts(updatedSoldLines, retLines, disc);
+      const payType = document.getElementById('delEditBillPayType')?.value || 'cash';
+      const paid = isPaidAmountVisibleType(payType)
+        ? Math.max(0, parseFloat(document.getElementById('delEditBillPaid')?.value) || 0)
+        : calc.grandTotal;
+      const balance = isPaidAmountVisibleType(payType) ? (paid - calc.grandTotal) : 0;
+
+      b.customerName = newCustName;
+      b.customerAddress = newCustAddr;
+      b.customerPhone = newCustPhone;
+      b.soldLines = updatedSoldLines;
+      b.itemsGrossTotal = calc.soldSum;
+      b.returnsTotal = calc.retSum;
+      b.discount = disc;
+      b.subtotal = calc.subtotal;
+      b.grandTotal = calc.grandTotal;
+      b.paymentType = payType;
+      b.paid = paid;
+      b.balance = balance;
+
+      autoUpsertCustomerFromBill(newCustName, newCustAddr, newCustPhone);
+
+      editingBillDraft = null;
+      saveStorage();
+      renderSavedBills();
+      renderBudgetTab();
+      renderCustomersList();
+      renderInventoryList();
+      openEditSectionPage('bills');
+    }
+
+    function editCustomerFromDeleteModal(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      openActionModal('✏️ Edit Customer', `
+        <div class="grid-2">
+          <div>
+            <label>කඩේ / පාරිභෝගිකයාගේ නම</label>
+            <input type="text" id="delEditCustName" value="${esc(c.shopName || '')}" />
+          </div>
+          <div>
+            <label>ලිපිනය</label>
+            <input type="text" id="delEditCustAddr" value="${esc(c.address || '')}" />
+          </div>
+          <div>
+            <label>දුරකථන අංකය</label>
+            <input type="text" id="delEditCustPhone" value="${esc(c.phone || '')}" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-success" onclick="saveEditedCustomerFromDeleteModal('${c.id}')">Save වෙනස්කම්</button>
+          <button type="button" class="btn btn-light" onclick="openEditSectionPage('customers')">← ආපසු</button>
+        </div>
+      `);
+    }
+
+    function saveEditedCustomerFromDeleteModal(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      const nm = document.getElementById('delEditCustName').value.trim();
+      if (!nm) { alert('නම හිස්ව තැබිය නොහැක.'); return; }
+      c.shopName = nm;
+      c.address = document.getElementById('delEditCustAddr').value.trim();
+      c.phone = document.getElementById('delEditCustPhone').value.trim();
+      saveStorage();
+      renderCustomersList();
+      openEditSectionPage('customers');
+    }
+
+    function editStockItemFromDeleteModal(id) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      openActionModal('✏️ Edit Stock Item', `
+        <div class="grid-2">
+          <div>
+            <label>භාණ්ඩයේ නම</label>
+            <input type="text" id="delEditItemName" value="${esc(it.name || '')}" />
+          </div>
+          <div>
+            <label>මිල (LKR)</label>
+            <input type="number" id="delEditItemPrice" step="0.01" value="${Number(it.retailPrice) || 0}" />
+          </div>
+          <div>
+            <label>Stock Qty</label>
+            <input type="number" id="delEditItemQty" step="0.1" value="${Number(it.qty) || 0}" />
+          </div>
+          <div>
+            <label>Sold Count</label>
+            <input type="number" id="delEditItemSold" step="0.1" value="${Number(it.soldCount) || 0}" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-success" onclick="saveEditedStockItemFromDeleteModal('${it.id}')">Save වෙනස්කම්</button>
+          <button type="button" class="btn btn-light" onclick="openEditSectionPage('stock')">← ආපසු</button>
+        </div>
+      `);
+    }
+
+    function saveEditedStockItemFromDeleteModal(id) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      const nm = document.getElementById('delEditItemName').value.trim();
+      if (!nm) { alert('නම හිස්ව තැබිය නොහැක.'); return; }
+      it.name = nm;
+      it.retailPrice = parseFloat(document.getElementById('delEditItemPrice').value) || 0;
+      it.qty = parseFloat(document.getElementById('delEditItemQty').value) || 0;
+      it.soldCount = parseFloat(document.getElementById('delEditItemSold').value) || 0;
+      saveStorage();
+      renderInventoryList();
+      populateSelects();
+      openEditSectionPage('stock');
+    }
+
+    function deleteSingleCustomerFromDeleteModal(id) {
+      if (!confirm('මෙම Customer Delete කරන්නද?')) return;
+      customers = customers.filter(x => x.id !== id);
+      saveStorage();
+      renderCustomersList();
+      openEditSectionPage('customers');
+    }
+
+    function deleteSingleStockItemFromDeleteModal(id) {
+      if (!confirm('මෙම Stock භාණ්ඩය Delete කරන්නද?')) return;
+      items = items.filter(x => x.id !== id);
+      saveStorage();
+      renderInventoryList();
+      populateSelects();
+      openEditSectionPage('stock');
+    }
+
+    function deleteSingleBillFromDeleteModal(id) {
+      const targetBill = bills.find(x => x.id === id);
+      if (!targetBill) return;
+      if (!confirm('මෙම බිල Delete කරන්නද? (බිලේ තිබූ භාණ්ඩ ප්‍රමාණයන් නැවත Stock එකට එකතු වේ)')) return;
+
+      applySoldLinesToInventory(targetBill.soldLines || [], +1);
+
+      bills = bills.filter(x => x.id !== id);
+      saveStorage();
+      renderSavedBills();
+      renderBudgetTab();
+      renderCustomersList();
+      renderInventoryList();
+      openEditSectionPage('bills');
+    }
+
+    function getMonthStartIso(isoDate) {
+      const dStr = isoDate || getTodayIso();
+      return dStr.slice(0, 8) + '01';
+    }
+
+    function getMonthEndIso(isoDate) {
+      const dStr = isoDate || getTodayIso();
+      const parts = dStr.split('-');
+      if (parts.length !== 3) return dStr;
+      const year = Number(parts[0]);
+      const month = Number(parts[1]);
+      const lastDayOfMonth = new Date(year, month, 0).getDate();
+      return `${parts[0]}-${parts[1]}-${String(lastDayOfMonth).padStart(2, '0')}`;
+    }
+
+    function getShiftedMonthIso(isoDate, deltaMonths) {
+      const dStr = isoDate || getTodayIso();
+      const parts = dStr.split('-');
+      if (parts.length !== 3) return dStr;
+      const year = Number(parts[0]);
+      const month = Number(parts[1]);
+      const d = new Date(year, month - 1 + Number(deltaMonths || 0), 15);
+      return getDateTimeParts(d).dateIso;
+    }
+
+    function getAllMonthKeysWithData() {
+      const keys = new Set([getTodayIso().slice(0, 7)]);
+      bills.forEach(b => {
+        const d = extractDateIso(b);
+        if (d && d.length >= 7) keys.add(d.slice(0, 7));
+      });
+      transactions.forEach(t => {
+        const d = extractDateIso(t);
+        if (d && d.length >= 7) keys.add(d.slice(0, 7));
+      });
+      return Array.from(keys).sort((a, b) => b.localeCompare(a));
+    }
+
+    function computeRangeAccumulatedSummary(startIso, endIso) {
+      let sIso = startIso || getTodayIso();
+      let eIso = endIso || sIso;
+      if (sIso > eIso) {
+        const tmp = sIso;
+        sIso = eIso;
+        eIso = tmp;
+      }
+
+      const matchedBills = bills.filter(b => {
+        const d = extractDateIso(b);
+        return d >= sIso && d <= eIso;
+      });
+      const matchedTx = transactions.filter(t => {
+        const d = extractDateIso(t);
+        return d >= sIso && d <= eIso;
+      });
+
+      let totalBillsAmount = 0;
+      let totalReturnsAmount = 0;
+      let totalDiscountAmount = 0;
+      let totalSalesAmount = 0;
+      const itemAgg = {};
+
+      matchedBills.forEach(b => {
+        const gt = Number(b.grandTotal) || 0;
+        const bDisc = Number(b.discount) || 0;
+        const bRet = b.returnsTotal !== undefined
+          ? (Number(b.returnsTotal) || 0)
+          : (b.returnLines || []).reduce((acc, rl) => acc + (Number(rl.total) || 0), 0);
+        const bItemsGross = b.itemsGrossTotal !== undefined
+          ? (Number(b.itemsGrossTotal) || 0)
+          : (b.soldLines || []).reduce((acc, sl) => acc + (Number(sl.total) || 0), 0);
+
+        totalBillsAmount += gt + bDisc + bRet;
+        totalDiscountAmount += bDisc;
+        totalReturnsAmount += bRet;
+        totalSalesAmount += bItemsGross > 0 ? bItemsGross : (gt + bDisc + bRet);
+
+        (b.soldLines || []).forEach(sl => {
+          const key = sl.name || 'Item';
+          if (!itemAgg[key]) {
+            itemAgg[key] = { name: key, qty: 0, total: 0 };
+          }
+          itemAgg[key].qty += Number(sl.qty) || 0;
+          itemAgg[key].total += Number(sl.total) || 0;
+        });
+      });
+
+      const extraIncome = matchedTx
+        .filter(t => t.type === 'income')
+        .reduce((a, t) => a + (Number(t.amount) || 0), 0);
+
+      const expenses = matchedTx
+        .filter(t => t.type === 'expense')
+        .reduce((a, t) => a + (Number(t.amount) || 0), 0);
+
+      const netSavings = totalBillsAmount + extraIncome - expenses - totalDiscountAmount - totalReturnsAmount;
+
+      return {
+        startIso: sIso,
+        endIso: eIso,
+        billCount: matchedBills.length,
+        totalBillsAmount,
+        totalSalesAmount,
+        totalReturnsAmount,
+        totalDiscountAmount,
+        extraIncome,
+        expenses,
+        netSavings,
+        soldItemsList: Object.values(itemAgg).sort((a, b) => b.total - a.total),
+        txList: matchedTx
+      };
+    }
+
+    function openSummaryHistoryModal(initialMonthKey) {
+      const todayIso = getTodayIso();
+      const defaultMonthKey = initialMonthKey || todayIso.slice(0, 7);
+      const startIso = getMonthStartIso(defaultMonthKey + '-15');
+      const endIso = getMonthEndIso(defaultMonthKey + '-15');
+
+      openActionModal('📅 මාසික / දින සාරාංශය (Summary)', `
+        <div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:12px; padding:10px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <label style="margin:0;">මාසය තෝරන්න (Select Month)</label>
+            <button type="button" class="btn btn-primary btn-sm" onclick="selectMonthForSummary('${esc(todayIso.slice(0, 7))}')">මෙම මාසය (${esc(todayIso.slice(0, 7))})</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="month" id="sumMonthInput" value="${esc(defaultMonthKey)}" onchange="onSummaryMonthInputChange()" style="flex:1; min-width:160px;" />
+            <button type="button" class="btn btn-light btn-sm" onclick="shiftSummaryMonth(-1)">◀ පෙර මාසය</button>
+            <button type="button" class="btn btn-light btn-sm" onclick="shiftSummaryMonth(1)">ඊළඟ මාසය ▶</button>
+          </div>
+          <div id="sumMonthQuickChips" class="date-chip-row"></div>
+
+          <div style="border-top:1px dashed #c4b5fd; margin:10px 0;"></div>
+
+          <div style="font-size:0.82rem; font-weight:700; color:var(--primary-dark); margin-bottom:6px;">
+            📆 දින කිහිපයක් තෝරන්න (From — To)
+          </div>
+          <div class="grid-2">
+            <div>
+              <label style="font-size:0.78rem;">From (ආරම්භක දිනය)</label>
+              <input type="date" id="sumHistFromDate" value="${esc(startIso)}" onchange="onSummaryRangeInputChange()" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem;">To (අවසන් දිනය)</label>
+              <input type="date" id="sumHistToDate" value="${esc(endIso)}" onchange="onSummaryRangeInputChange()" />
+            </div>
+          </div>
+        </div>
+
+        <div id="sumMonthResultArea"></div>
+      `);
+
+      renderSummaryMonthChips(defaultMonthKey);
+      renderSummaryForRange(startIso, endIso, 'මාසය: ' + defaultMonthKey);
+    }
+
+    function renderSummaryMonthChips(activeMonthKey) {
+      const wrap = document.getElementById('sumMonthQuickChips');
+      if (!wrap) return;
+      const keys = getAllMonthKeysWithData();
+      wrap.innerHTML = keys.map(mk => `
+        <button type="button" class="date-chip ${mk === activeMonthKey ? 'active-chip' : ''}" onclick="selectMonthForSummary('${esc(mk)}')">${esc(mk)}</button>
+      `).join('');
+    }
+
+    function selectMonthForSummary(monthKey) {
+      if (!monthKey) return;
+      const inp = document.getElementById('sumMonthInput');
+      if (inp) inp.value = monthKey;
+      const startIso = getMonthStartIso(monthKey + '-15');
+      const endIso = getMonthEndIso(monthKey + '-15');
+      const fromEl = document.getElementById('sumHistFromDate');
+      const toEl = document.getElementById('sumHistToDate');
+      if (fromEl) fromEl.value = startIso;
+      if (toEl) toEl.value = endIso;
+      renderSummaryMonthChips(monthKey);
+      renderSummaryForRange(startIso, endIso, 'මාසය: ' + monthKey);
+    }
+
+    function onSummaryMonthInputChange() {
+      const mk = document.getElementById('sumMonthInput')?.value;
+      if (!mk) return;
+      selectMonthForSummary(mk);
+    }
+
+    function onSummaryRangeInputChange() {
+      const fromVal = document.getElementById('sumHistFromDate')?.value;
+      const toVal = document.getElementById('sumHistToDate')?.value;
+      if (!fromVal || !toVal) return;
+      const startIso = fromVal <= toVal ? fromVal : toVal;
+      const endIso = fromVal <= toVal ? toVal : fromVal;
+      renderSummaryMonthChips('');
+      const label = startIso === endIso
+        ? `දිනය: ${startIso}`
+        : `දින පරාසය: ${startIso} → ${endIso}`;
+      renderSummaryForRange(startIso, endIso, label);
+    }
+
+    function shiftSummaryMonth(delta) {
+      const curMk = document.getElementById('sumMonthInput')?.value || getTodayIso().slice(0, 7);
+      const nextMk = getShiftedMonthIso(curMk + '-15', delta).slice(0, 7);
+      selectMonthForSummary(nextMk);
+    }
+
+    function renderSummaryForRange(startIso, endIso, periodLabel) {
+      const area = document.getElementById('sumMonthResultArea');
+      if (!area) return;
+
+      const m = computeRangeAccumulatedSummary(startIso, endIso);
+      const safeLabel = periodLabel || (m.startIso === m.endIso ? `දිනය: ${m.startIso}` : `${m.startIso} → ${m.endIso}`);
+
+      const totalSoldQty = m.soldItemsList.reduce((acc, it) => acc + (Number(it.qty) || 0), 0);
+      const totalSoldItemsAmount = m.soldItemsList.reduce((acc, it) => acc + (Number(it.total) || 0), 0);
+
+      const soldRowsHtml = m.soldItemsList.length
+        ? m.soldItemsList.map((it, i) => `
+            <tr>
+              <td>${i + 1}. <strong>${esc(it.name)}</strong></td>
+              <td class="right">${formatCompactQty(it.qty)}</td>
+              <td class="right"><strong>${fmtLkr(it.total)}</strong></td>
+            </tr>
+          `).join('') + `
+            <tr style="background:#f5f3ff; font-weight:700;">
+              <td>Total (මුළු එකතුව)</td>
+              <td class="right" style="color:var(--primary);">${formatCompactQty(totalSoldQty)}</td>
+              <td class="right" style="color:var(--primary);">${fmtLkr(totalSoldItemsAmount)}</td>
+            </tr>
+          `
+        : '<tr><td colspan="3" class="empty-msg">මෙම කාලය තුළ විකුණූ භාණ්ඩ (විකුණුම්) නැත.</td></tr>';
+
+      const txRowsHtml = m.txList.length
+        ? m.txList.map(t => `
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; padding:7px 0; font-size:0.84rem;">
+              <div>
+                <strong>${esc(t.title)}</strong>
+                <div style="font-size:0.74rem; color:var(--muted);">${t.type === 'income' ? 'අමතර ආදායම' : 'වියදම'} • ${esc(t.createdAt || extractDateIso(t))}</div>
+              </div>
+              <strong style="color:${t.type === 'income' ? 'var(--success)' : 'var(--danger)'};">
+                ${t.type === 'income' ? '+' : '-'}${fmtLkr(t.amount)}
+              </strong>
+            </div>
+          `).join('')
+        : '<div class="empty-msg">මෙම කාලය තුළ වියදම් / අමතර ආදායම් සටහන් නැත.</div>';
+
+      area.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:8px 12px; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:0.88rem; color:#065f46;">📆 ${esc(safeLabel)}</strong>
+          <span style="font-size:0.76rem; font-weight:700; color:#047857;">${esc(m.startIso)} → ${esc(m.endIso)}</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">බිල් (Bills)</div>
+            <div class="stat-value" style="color:var(--primary);">${m.billCount}</div>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:2px;">${fmtLkr(m.totalBillsAmount)}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">විකුණුම් (Sales)</div>
+            <div class="stat-value" style="color:var(--primary);">${fmtLkr(m.totalSalesAmount)}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Discount</div>
+            <div class="stat-value" style="color:var(--warning);">${fmtLkr(m.totalDiscountAmount)}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Return</div>
+            <div class="stat-value" style="color:var(--danger);">${fmtLkr(m.totalReturnsAmount)}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">වියදම</div>
+            <div class="stat-value" style="color:var(--danger);">${fmtLkr(m.expenses)}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">ශුද්ධ ඉතිරිය</div>
+            <div class="stat-value" style="color:${m.netSavings >= 0 ? 'var(--success)' : 'var(--danger)'};">${fmtLkr(m.netSavings)}</div>
+          </div>
+        </div>
+
+        <div style="font-weight:700; font-size:0.88rem; color:var(--primary); margin-top:12px;">
+          විකුණූ අයිතම (Sales Items)
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>අයිතමය</th>
+                <th class="right">විකුණූ Qty</th>
+                <th class="right">මුළු මුදල</th>
+              </tr>
+            </thead>
+            <tbody>${soldRowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div style="font-weight:700; font-size:0.88rem; color:var(--primary); margin-top:12px;">
+          වියදම් / අමතර ආදායම් සටහන්
+        </div>
+        <div>${txRowsHtml}</div>
+
+        <div class="btn-row" style="margin-top:12px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="printSalesSummary('${m.startIso}', '${m.endIso}', '${esc(safeLabel).replace(/'/g, "\\'")}')">🖨️ Print සාරාංශය</button>
+          <button type="button" class="btn btn-warning btn-sm" onclick="shareSalesSummaryText('${m.startIso}', '${m.endIso}', '${esc(safeLabel).replace(/'/g, "\\'")}')">📲 Share Summary</button>
+        </div>
+      `;
+    }
+
+    function computeSalesSummaryData(startIso, endIso) {
+      const matchedBills = bills.filter(b => {
+        const d = extractDateIso(b);
+        return d >= startIso && d <= endIso;
+      });
+
+      const matchedTx = transactions.filter(t => {
+        const d = extractDateIso(t);
+        return d >= startIso && d <= endIso;
+      });
+
+      let totalBillsAmount = 0;
+      let totalPaidReceived = 0;
+      let totalReturnsAmount = 0;
+      let totalDiscountAmount = 0;
+      let totalPendingBalance = 0;
+
+      const itemAgg = {};
+      const returnAgg = {};
+
+      matchedBills.forEach(b => {
+        const gt = Number(b.grandTotal) || 0;
+        const pd = Number(b.paid) || 0;
+        const bDisc = Number(b.discount) || 0;
+        const bRet = b.returnsTotal !== undefined
+          ? (Number(b.returnsTotal) || 0)
+          : (b.returnLines || []).reduce((acc, rl) => acc + (Number(rl.total) || 0), 0);
+        totalBillsAmount += gt + bDisc + bRet;
+        totalPaidReceived += pd;
+        totalDiscountAmount += (Number(b.discount) || 0);
+        if (gt > pd) {
+          totalPendingBalance += (gt - pd);
+        }
+
+        (b.soldLines || []).forEach(sl => {
+          const key = sl.name || 'Item';
+          if (!itemAgg[key]) {
+            itemAgg[key] = { name: key, qty: 0, total: 0 };
+          }
+          itemAgg[key].qty += Number(sl.qty) || 0;
+          itemAgg[key].total += Number(sl.total) || 0;
+        });
+
+        (b.returnLines || []).forEach(rl => {
+          const rTotal = Number(rl.total) || 0;
+          totalReturnsAmount += rTotal;
+          const rKey = `${rl.name || 'Item'} (${rl.status || 'Return'})`;
+          if (!returnAgg[rKey]) {
+            returnAgg[rKey] = { name: rKey, qty: 0, total: 0 };
+          }
+          returnAgg[rKey].qty += Number(rl.qty) || 0;
+          returnAgg[rKey].total += rTotal;
+        });
+      });
+
+      const extraIncome = matchedTx
+        .filter(t => t.type === 'income')
+        .reduce((a, t) => a + (Number(t.amount) || 0), 0);
+
+      const expenses = matchedTx
+        .filter(t => t.type === 'expense')
+        .reduce((a, t) => a + (Number(t.amount) || 0), 0);
+
+      const netCashInHand = totalPaidReceived + extraIncome - expenses;
+
+      return {
+        matchedBills,
+        billCount: matchedBills.length,
+        totalBillsAmount,
+        totalPaidReceived,
+        totalPendingBalance,
+        totalReturnsAmount,
+        totalDiscountAmount,
+        extraIncome,
+        expenses,
+        netCashInHand,
+        soldItemsList: Object.values(itemAgg).sort((a, b) => b.total - a.total),
+        returnedItemsList: Object.values(returnAgg).sort((a, b) => b.total - a.total)
+      };
+    }
+
+    function buildSalesSummaryPlainText(startIso, endIso, periodLabel) {
+      const s = computeSalesSummaryData(startIso, endIso);
+      const lines = [];
+      lines.push(`=== ${shopProfile.shopName || 'Business'} ===`);
+      lines.push(`SALES SUMMARY`);
+      lines.push(`Period: ${periodLabel}`);
+      lines.push(`------------------------------`);
+      lines.push(`Total Bills: ${s.billCount}`);
+      lines.push(`Total Sales: ${fmtLkr(s.totalBillsAmount)}`);
+      lines.push(`Cash Received: ${fmtLkr(s.totalPaidReceived)}`);
+      lines.push(`Pending Balance: ${fmtLkr(s.totalPendingBalance)}`);
+      lines.push(`Returns Total: ${fmtLkr(s.totalReturnsAmount)}`);
+      lines.push(`Extra Income: ${fmtLkr(s.extraIncome)}`);
+      lines.push(`Expenses: ${fmtLkr(s.expenses)}`);
+      lines.push(`Net Cash In Hand: ${fmtLkr(s.netCashInHand)}`);
+      lines.push(`------------------------------`);
+      lines.push(`ITEM-WISE SALES:`);
+      if (s.soldItemsList.length === 0) {
+        lines.push(`No items sold.`);
+      } else {
+        s.soldItemsList.forEach((it, idx) => {
+          lines.push(`${idx + 1}. ${it.name} | Qty: ${formatCompactQty(it.qty)} | ${Number(it.total).toFixed(2)} LKR`);
+        });
+      }
+      if (s.returnedItemsList.length > 0) {
+        lines.push(`------------------------------`);
+        lines.push(`RETURNED ITEMS:`);
+        s.returnedItemsList.forEach((rt, idx) => {
+          lines.push(`${idx + 1}. ${rt.name} | Qty: ${formatCompactQty(rt.qty)} | ${Number(rt.total).toFixed(2)} LKR`);
+        });
+      }
+      lines.push(`==============================`);
+      return lines.join('\n');
+    }
+
+    function shareSalesSummaryText(startIso, endIso, periodLabel) {
+      const txt = buildSalesSummaryPlainText(startIso, endIso, periodLabel);
+      if (navigator.share) {
+        navigator.share({
+          title: 'Sales Summary - ' + periodLabel,
+          text: txt
+        }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => {
+          alert('Sales Summary එක Copy වුණා! WhatsApp හෝ Print App එකකට Paste කරන්න පුළුවන්.');
+        });
+      }
+    }
+
+    function printSalesSummary(startIso, endIso, periodLabel) {
+      const s = computeSalesSummaryData(startIso, endIso);
+      closeEditActionModal();
+
+      const itemRows = s.soldItemsList.length
+        ? s.soldItemsList.map((it, idx) => `
+            <tr>
+              <td>${idx + 1}. ${esc(it.name)}</td>
+              <td class="right">${formatCompactQty(it.qty)}</td>
+              <td class="right">${Number(it.total).toFixed(2)}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="3" style="text-align:center;">No items sold</td></tr>';
+
+      const retSection = s.returnedItemsList.length
+        ? `
+          <div style="font-weight:700; margin-top:8px;">Returned Items:</div>
+          <table>
+            <thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Amount</th></tr></thead>
+            <tbody>
+              ${s.returnedItemsList.map((rt, idx) => `
+                <tr>
+                  <td>${idx + 1}. ${esc(rt.name)}</td>
+                  <td class="right">${formatCompactQty(rt.qty)}</td>
+                  <td class="right">${Number(rt.total).toFixed(2)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `
+        : '';
+
+      printCustomReportHtml('Sales Summary — ' + periodLabel, `
+        <div style="margin-bottom:6px;">
+          <div><strong>මුළු බිල් ගණන:</strong> ${s.billCount}</div>
+          <div><strong>මුළු විකුණුම්:</strong> ${fmtLkr(s.totalBillsAmount)}</div>
+          <div><strong>ලැබුණු මුදල:</strong> ${fmtLkr(s.totalPaidReceived)}</div>
+          <div><strong>ලැබීමට ඇති මුදල:</strong> ${fmtLkr(s.totalPendingBalance)}</div>
+          <div><strong>Returns එකතුව:</strong> ${fmtLkr(s.totalReturnsAmount)}</div>
+          <div><strong>අමතර ආදායම්:</strong> ${fmtLkr(s.extraIncome)}</div>
+          <div><strong>වියදම්:</strong> ${fmtLkr(s.expenses)}</div>
+          <div style="border-top:1px dashed #000; margin-top:4px; padding-top:4px;">
+            <strong>අතේ ඇති ශුද්ධ මුදල: ${fmtLkr(s.netCashInHand)}</strong>
+          </div>
+        </div>
+        <div style="font-weight:700; margin-top:8px;">Item-wise Sales:</div>
+        <table>
+          <thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Total</th></tr></thead>
+          <tbody>${itemRows}</tbody>
+        </table>
+        ${retSection}
+      `);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    loadStorage();
+    updateClock();
+    setInterval(updateClock, 1000);
+    populateSelects();
+    onPaymentTypeChange();
+    renderInventoryList();
+    renderCustomersList();
+    renderBillCalculator();
+    renderSavedBills();
+    renderBudgetTab();
+  </script>
+</body>
+</html>
